@@ -12,15 +12,51 @@
   const OWNER_SESSION_KEY = 'al_naqwa_owner_unlocked';
 
   const DEFAULT_STORE = {
-    version: 1,
+    version: 2,
     updatedAt: null,
     settings: {
       brandName: 'AL NAQWA FRAGRANCES',
       arabicName: 'النقوة',
       motto: '• THE PUREST • THE FINEST •',
-      heroHeadline: '35%–40% ULTRA-CONCENTRATED EXTRAIT DE PARFUM',
+      heroEyebrow: 'Dhaka, Bangladesh • Haute Parfumerie',
+      heroHeadline: '25% CONCENTRATED EXTRAIT DE PARFUM',
       heroSubheadline:
-        "Hand-blended with top-tier oils and matured for 14 days for 16+ hour longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts.",
+        "Hand-blended with top-tier oils and matured for 14 days for lasting longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts.",
+      collectionLabel: 'The Boutique',
+      collectionTitle: 'Signature Collection',
+      collectionSubtitle: 'Small-batch creations crafted for distinction & enduring sillage.',
+      craftLabel: 'Our Craft & Concentration',
+      craftTitle: 'The Craft of Purity',
+      craftSubtitle:
+        'Engineered without shortcuts for humid summers, evening gatherings, and enduring skin presence.',
+      craftCard1Value: '25%',
+      craftCard1Title: '25% Pure Extrait Sprays',
+      craftCard1Desc:
+        'Far beyond mass-market 10%–15% watered-down sprays; built to project effortlessly and linger on fabric for 24+ hours.',
+      craftCard2Value: 'IPM',
+      craftCard2Title: 'Pure & Non-Greasy Attar Oils',
+      craftCard2Desc:
+        'High-grade oils blended with cosmetic IPM for a silky, zero-stain roll-on finish.',
+      craftCard3Value: '14 Days',
+      craftCard3Title: '14-Day Small-Batch Maceration',
+      craftCard3Desc:
+        'Every batch rests in darkness so notes fuse into a smooth, seamless trail.',
+      benchmarkLabel: 'Concentration Benchmark',
+      benchmarkTitle: 'Why Oil Ratio Matters',
+      benchmarkDesc:
+        'Pure perfume oil density defines sillage, longevity, and depth in tropical warmth.',
+      benchmarkMarketLabel: 'Standard Market Spray (EDT / EDP)',
+      benchmarkMarketText: '10% – 15% Oil',
+      benchmarkMarketPercent: 30,
+      benchmarkBrandLabel: 'Al Naqwa Concentrated Extrait',
+      benchmarkBrandText: '25% Oil',
+      benchmarkBrandPercent: 63,
+      priveLabel: 'The Al Naqwa Privé Circle',
+      priveTitle: 'Buy 4, Receive Your 5th Fragrance Free — For Life',
+      priveDesc:
+        'Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Collect four, and your fifth bottle is our gift to you.',
+      priveButtonText: 'Begin Your Collection',
+      footerTagline: 'Dhaka, Bangladesh • Cash on Delivery Nationwide • 25% Extrait & Pure Attars',
       whatsappNumber: '8801XXXXXXXXX',
       facebookHandle: 'al naqwa',
       facebookUrl: 'https://www.facebook.com/search/top?q=al%20naqwa',
@@ -163,8 +199,21 @@
     if (!raw || typeof raw !== 'object') return base;
     if (raw.settings && typeof raw.settings === 'object') {
       base.settings = { ...base.settings, ...raw.settings };
+      if ((Number(raw.version) || 1) < 2) {
+        if (base.settings.heroHeadline === '35%–40% ULTRA-CONCENTRATED EXTRAIT DE PARFUM') {
+          base.settings.heroHeadline = DEFAULT_STORE.settings.heroHeadline;
+        }
+        if (
+          base.settings.heroSubheadline ===
+          "Hand-blended with top-tier oils and matured for 14 days for 16+ hour longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts."
+        ) {
+          base.settings.heroSubheadline = DEFAULT_STORE.settings.heroSubheadline;
+        }
+      }
       base.settings.deliveryInsideDhaka = Math.max(0, Number(base.settings.deliveryInsideDhaka) || 0);
       base.settings.deliveryOutsideDhaka = Math.max(0, Number(base.settings.deliveryOutsideDhaka) || 0);
+      base.settings.benchmarkMarketPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkMarketPercent) || 30));
+      base.settings.benchmarkBrandPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkBrandPercent) || 63));
       base.settings.pinEnabled = raw.settings.pinEnabled !== false;
       base.settings.ownerPin = String(raw.settings.ownerPin || '1234').replace(/\D/g, '') || '1234';
     }
@@ -177,7 +226,7 @@
           category: ['Ultra Extrait Spray', 'Pure Attar', 'Luxury Combo'].includes(p.category)
             ? p.category
             : 'Ultra Extrait Spray',
-          concentration: String(p.concentration || '35% Extrait').trim(),
+          concentration: String(p.concentration || '25% Extrait').trim(),
           size: String(p.size || '30ml').trim(),
           price: Math.max(0, Math.round(Number(p.price) || 0)),
           compareAtPrice: p.compareAtPrice ? Math.max(0, Math.round(Number(p.compareAtPrice) || 0)) : null,
@@ -367,10 +416,62 @@
   /* ---- Brand & Settings Rendering ---- */
   function applyBrandSettings() {
     const s = store.settings;
+    const d = DEFAULT_STORE.settings;
+    const setText = (sel, val, fallback) => {
+      const el = $(sel);
+      if (el) el.textContent = val || fallback;
+    };
 
-    $('#heroHeadlineDisplay').textContent = s.heroHeadline || DEFAULT_STORE.settings.heroHeadline;
-    $('#heroSubheadlineDisplay').textContent = s.heroSubheadline || DEFAULT_STORE.settings.heroSubheadline;
-    $('#footerMottoDisplay').textContent = s.motto || DEFAULT_STORE.settings.motto;
+    // Hero
+    setText('#heroEyebrowDisplay', s.heroEyebrow, d.heroEyebrow);
+    setText('#heroHeadlineDisplay', s.heroHeadline, d.heroHeadline);
+    setText('#heroSubheadlineDisplay', s.heroSubheadline, d.heroSubheadline);
+
+    // Collection Header
+    setText('#collectionLabelDisplay', s.collectionLabel, d.collectionLabel);
+    setText('#collectionTitleDisplay', s.collectionTitle, d.collectionTitle);
+    setText('#collectionSubtitleDisplay', s.collectionSubtitle, d.collectionSubtitle);
+
+    // Craft of Purity & 3 Cards
+    setText('#craftLabelDisplay', s.craftLabel, d.craftLabel);
+    setText('#craftTitleDisplay', s.craftTitle, d.craftTitle);
+    setText('#craftSubtitleDisplay', s.craftSubtitle, d.craftSubtitle);
+
+    setText('#craftCard1ValueDisplay', s.craftCard1Value, d.craftCard1Value);
+    setText('#craftCard1TitleDisplay', s.craftCard1Title, d.craftCard1Title);
+    setText('#craftCard1DescDisplay', s.craftCard1Desc, d.craftCard1Desc);
+
+    setText('#craftCard2ValueDisplay', s.craftCard2Value, d.craftCard2Value);
+    setText('#craftCard2TitleDisplay', s.craftCard2Title, d.craftCard2Title);
+    setText('#craftCard2DescDisplay', s.craftCard2Desc, d.craftCard2Desc);
+
+    setText('#craftCard3ValueDisplay', s.craftCard3Value, d.craftCard3Value);
+    setText('#craftCard3TitleDisplay', s.craftCard3Title, d.craftCard3Title);
+    setText('#craftCard3DescDisplay', s.craftCard3Desc, d.craftCard3Desc);
+
+    // Concentration Benchmark Bar
+    setText('#benchmarkLabelDisplay', s.benchmarkLabel, d.benchmarkLabel);
+    setText('#benchmarkTitleDisplay', s.benchmarkTitle, d.benchmarkTitle);
+    setText('#benchmarkDescDisplay', s.benchmarkDesc, d.benchmarkDesc);
+    setText('#benchmarkMarketLabelDisplay', s.benchmarkMarketLabel, d.benchmarkMarketLabel);
+    setText('#benchmarkMarketTextDisplay', s.benchmarkMarketText, d.benchmarkMarketText);
+    setText('#benchmarkBrandLabelDisplay', s.benchmarkBrandLabel, d.benchmarkBrandLabel);
+    setText('#benchmarkBrandTextDisplay', s.benchmarkBrandText, d.benchmarkBrandText);
+
+    const marketBar = $('#benchmarkMarketBar');
+    if (marketBar) marketBar.style.width = `${Math.min(100, Math.max(5, Number(s.benchmarkMarketPercent) || 30))}%`;
+    const brandBar = $('#benchmarkBrandBar');
+    if (brandBar) brandBar.style.width = `${Math.min(100, Math.max(5, Number(s.benchmarkBrandPercent) || 63))}%`;
+
+    // Privé Circle Loyalty Banner
+    setText('#priveLabelDisplay', s.priveLabel, d.priveLabel);
+    setText('#priveTitleDisplay', s.priveTitle, d.priveTitle);
+    setText('#priveDescDisplay', s.priveDesc, d.priveDesc);
+    setText('#priveButtonDisplay', s.priveButtonText, d.priveButtonText);
+
+    // Footer
+    setText('#footerMottoDisplay', s.motto, d.motto);
+    setText('#footerTaglineDisplay', s.footerTagline, d.footerTagline);
 
     const fbHandle = s.facebookHandle || 'al naqwa';
     const igHandle = s.instagramHandle || 'al naqwa';
@@ -505,7 +606,7 @@
                 New Collection Arriving Soon
               </h3>
               <p class="text-sm text-sand max-w-md leading-relaxed font-light mb-8">
-                Our next small batch of 35%&ndash;40% extrait de parfum and pure IPM-blended attar oils is currently maturing in darkness. Reserve early or explore our craft below.
+                Our next small batch of ${escapeHtml(store.settings.craftCard1Value || '25%')} extrait de parfum and pure IPM-blended attar oils is currently maturing in darkness. Reserve early or explore our craft below.
               </p>
               <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                 <a
@@ -980,7 +1081,7 @@
       $('#prodCategory').value =
         defaultCategory && defaultCategory !== 'All' ? defaultCategory : 'Ultra Extrait Spray';
       $('#prodConcentration').value =
-        $('#prodCategory').value === 'Pure Attar' ? 'Pure Attar Oil' : '35% Extrait';
+        $('#prodCategory').value === 'Pure Attar' ? 'Pure Attar Oil' : '25% Extrait';
       $('#prodSize').value = $('#prodCategory').value === 'Pure Attar' ? '12ml' : '30ml';
       currentProductImage = '';
       $('#prodImageUrl').value = '';
@@ -1041,7 +1142,7 @@
       id: $('#prodId').value || generateId(),
       name,
       category: $('#prodCategory').value,
-      concentration: $('#prodConcentration').value.trim() || '35% Extrait',
+      concentration: $('#prodConcentration').value.trim() || '25% Extrait',
       size: $('#prodSize').value.trim() || '30ml',
       price: Math.round(priceRaw),
       compareAtPrice: Number.isFinite(compareVal) && compareVal > 0 ? Math.round(compareVal) : null,
@@ -1084,11 +1185,65 @@
   }
 
   /* ---- Store Settings Modal ---- */
-  function openSettingsModal(defaultTab = 'brand') {
+  function openSettingsModal(defaultTab = 'brand', focusFieldId = null) {
     const s = store.settings;
-    $('#setHeroHeadline').value = s.heroHeadline || '';
-    $('#setHeroSubheadline').value = s.heroSubheadline || '';
-    $('#setMotto').value = s.motto || '';
+    const d = DEFAULT_STORE.settings;
+    const setVal = (sel, val, fallback = '') => {
+      const el = $(sel);
+      if (el) el.value = val ?? fallback;
+    };
+
+    // Brand & Hero
+    setVal('#setHeroEyebrow', s.heroEyebrow, d.heroEyebrow);
+    setVal('#setHeroHeadline', s.heroHeadline, d.heroHeadline);
+    setVal('#setHeroSubheadline', s.heroSubheadline, d.heroSubheadline);
+    setVal('#setMotto', s.motto, d.motto);
+
+    // Page Text
+    setVal('#setCollectionLabel', s.collectionLabel, d.collectionLabel);
+    setVal('#setCollectionTitle', s.collectionTitle, d.collectionTitle);
+    setVal('#setCollectionSubtitle', s.collectionSubtitle, d.collectionSubtitle);
+
+    setVal('#setCraftLabel', s.craftLabel, d.craftLabel);
+    setVal('#setCraftTitle', s.craftTitle, d.craftTitle);
+    setVal('#setCraftSubtitle', s.craftSubtitle, d.craftSubtitle);
+
+    setVal('#setCraftCard1Value', s.craftCard1Value, d.craftCard1Value);
+    setVal('#setCraftCard1Title', s.craftCard1Title, d.craftCard1Title);
+    setVal('#setCraftCard1Desc', s.craftCard1Desc, d.craftCard1Desc);
+
+    setVal('#setCraftCard2Value', s.craftCard2Value, d.craftCard2Value);
+    setVal('#setCraftCard2Title', s.craftCard2Title, d.craftCard2Title);
+    setVal('#setCraftCard2Desc', s.craftCard2Desc, d.craftCard2Desc);
+
+    setVal('#setCraftCard3Value', s.craftCard3Value, d.craftCard3Value);
+    setVal('#setCraftCard3Title', s.craftCard3Title, d.craftCard3Title);
+    setVal('#setCraftCard3Desc', s.craftCard3Desc, d.craftCard3Desc);
+
+    setVal('#setBenchmarkLabel', s.benchmarkLabel, d.benchmarkLabel);
+    setVal('#setBenchmarkTitle', s.benchmarkTitle, d.benchmarkTitle);
+    setVal('#setBenchmarkDesc', s.benchmarkDesc, d.benchmarkDesc);
+    setVal('#setBenchmarkMarketLabel', s.benchmarkMarketLabel, d.benchmarkMarketLabel);
+    setVal('#setBenchmarkMarketText', s.benchmarkMarketText, d.benchmarkMarketText);
+    const marketPct = Math.min(100, Math.max(5, Number(s.benchmarkMarketPercent) || 30));
+    setVal('#setBenchmarkMarketPercent', marketPct);
+    const marketPctVal = $('#setBenchmarkMarketPercentVal');
+    if (marketPctVal) marketPctVal.textContent = `${marketPct}%`;
+
+    setVal('#setBenchmarkBrandLabel', s.benchmarkBrandLabel, d.benchmarkBrandLabel);
+    setVal('#setBenchmarkBrandText', s.benchmarkBrandText, d.benchmarkBrandText);
+    const brandPct = Math.min(100, Math.max(5, Number(s.benchmarkBrandPercent) || 63));
+    setVal('#setBenchmarkBrandPercent', brandPct);
+    const brandPctVal = $('#setBenchmarkBrandPercentVal');
+    if (brandPctVal) brandPctVal.textContent = `${brandPct}%`;
+
+    setVal('#setPriveLabel', s.priveLabel, d.priveLabel);
+    setVal('#setPriveTitle', s.priveTitle, d.priveTitle);
+    setVal('#setPriveDesc', s.priveDesc, d.priveDesc);
+    setVal('#setPriveButtonText', s.priveButtonText, d.priveButtonText);
+    setVal('#setFooterTagline', s.footerTagline, d.footerTagline);
+
+    // Contact & Security
     $('#setWhatsapp').value = s.whatsappNumber || '';
     $('#setFbHandle').value = s.facebookHandle || '';
     $('#setFbUrl').value = s.facebookUrl || '';
@@ -1111,6 +1266,18 @@
     switchSettingsTab(defaultTab);
     updateStorageMeter();
     openModal('settingsModal');
+
+    if (focusFieldId) {
+      setTimeout(() => {
+        const target = document.getElementById(focusFieldId);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('field-highlight');
+        void target.offsetWidth;
+        target.classList.add('field-highlight');
+        target.focus({ preventScroll: true });
+      }, 120);
+    }
   }
 
   function switchSettingsTab(tab) {
@@ -1123,6 +1290,13 @@
   }
 
   function handleSaveSettings() {
+    const d = DEFAULT_STORE.settings;
+    const getText = (sel, fallback) => {
+      const el = $(sel);
+      const val = el ? el.value.trim() : '';
+      return val || fallback;
+    };
+
     const newPin = $('#setNewPin').value.trim();
     const confirmPin = $('#setConfirmPin').value.trim();
     if (newPin || confirmPin) {
@@ -1141,9 +1315,56 @@
       store.settings.ownerPin = newPin;
     }
 
-    store.settings.heroHeadline = $('#setHeroHeadline').value.trim() || DEFAULT_STORE.settings.heroHeadline;
-    store.settings.heroSubheadline = $('#setHeroSubheadline').value.trim() || DEFAULT_STORE.settings.heroSubheadline;
-    store.settings.motto = $('#setMotto').value.trim() || DEFAULT_STORE.settings.motto;
+    // Brand & Hero
+    store.settings.heroEyebrow = getText('#setHeroEyebrow', d.heroEyebrow);
+    store.settings.heroHeadline = getText('#setHeroHeadline', d.heroHeadline);
+    store.settings.heroSubheadline = getText('#setHeroSubheadline', d.heroSubheadline);
+    store.settings.motto = getText('#setMotto', d.motto);
+
+    // Page Text
+    store.settings.collectionLabel = getText('#setCollectionLabel', d.collectionLabel);
+    store.settings.collectionTitle = getText('#setCollectionTitle', d.collectionTitle);
+    store.settings.collectionSubtitle = getText('#setCollectionSubtitle', d.collectionSubtitle);
+
+    store.settings.craftLabel = getText('#setCraftLabel', d.craftLabel);
+    store.settings.craftTitle = getText('#setCraftTitle', d.craftTitle);
+    store.settings.craftSubtitle = getText('#setCraftSubtitle', d.craftSubtitle);
+
+    store.settings.craftCard1Value = getText('#setCraftCard1Value', d.craftCard1Value);
+    store.settings.craftCard1Title = getText('#setCraftCard1Title', d.craftCard1Title);
+    store.settings.craftCard1Desc = getText('#setCraftCard1Desc', d.craftCard1Desc);
+
+    store.settings.craftCard2Value = getText('#setCraftCard2Value', d.craftCard2Value);
+    store.settings.craftCard2Title = getText('#setCraftCard2Title', d.craftCard2Title);
+    store.settings.craftCard2Desc = getText('#setCraftCard2Desc', d.craftCard2Desc);
+
+    store.settings.craftCard3Value = getText('#setCraftCard3Value', d.craftCard3Value);
+    store.settings.craftCard3Title = getText('#setCraftCard3Title', d.craftCard3Title);
+    store.settings.craftCard3Desc = getText('#setCraftCard3Desc', d.craftCard3Desc);
+
+    store.settings.benchmarkLabel = getText('#setBenchmarkLabel', d.benchmarkLabel);
+    store.settings.benchmarkTitle = getText('#setBenchmarkTitle', d.benchmarkTitle);
+    store.settings.benchmarkDesc = getText('#setBenchmarkDesc', d.benchmarkDesc);
+    store.settings.benchmarkMarketLabel = getText('#setBenchmarkMarketLabel', d.benchmarkMarketLabel);
+    store.settings.benchmarkMarketText = getText('#setBenchmarkMarketText', d.benchmarkMarketText);
+    store.settings.benchmarkMarketPercent = Math.min(
+      100,
+      Math.max(5, Number($('#setBenchmarkMarketPercent')?.value) || d.benchmarkMarketPercent)
+    );
+    store.settings.benchmarkBrandLabel = getText('#setBenchmarkBrandLabel', d.benchmarkBrandLabel);
+    store.settings.benchmarkBrandText = getText('#setBenchmarkBrandText', d.benchmarkBrandText);
+    store.settings.benchmarkBrandPercent = Math.min(
+      100,
+      Math.max(5, Number($('#setBenchmarkBrandPercent')?.value) || d.benchmarkBrandPercent)
+    );
+
+    store.settings.priveLabel = getText('#setPriveLabel', d.priveLabel);
+    store.settings.priveTitle = getText('#setPriveTitle', d.priveTitle);
+    store.settings.priveDesc = getText('#setPriveDesc', d.priveDesc);
+    store.settings.priveButtonText = getText('#setPriveButtonText', d.priveButtonText);
+    store.settings.footerTagline = getText('#setFooterTagline', d.footerTagline);
+
+    // Contact & Security
     store.settings.whatsappNumber = $('#setWhatsapp').value.replace(/\D/g, '') || '8801XXXXXXXXX';
     store.settings.facebookHandle = $('#setFbHandle').value.trim() || 'al naqwa';
     store.settings.facebookUrl = sanitizeUrl($('#setFbUrl').value.trim(), false);
@@ -1155,6 +1376,7 @@
 
     if (!saveStore()) return;
     applyBrandSettings();
+    renderProducts();
     renderCart();
     closeModal('settingsModal');
     showToast('Store settings saved', 'success');
@@ -1295,7 +1517,7 @@
         <div class="py-16 text-center flex flex-col items-center">
           <img src="${escapeHtml(logo.src)}" alt="Al Naqwa" class="w-20 h-auto opacity-45 mb-5 ${logoCls}" />
           <p class="font-display text-base tracking-[0.14em] uppercase text-ivory/85">Your bag is empty</p>
-          <p class="text-xs text-sand mt-2 font-light max-w-xs">Select a 35%&ndash;40% extrait spray, pure attar oil, or gift combo to begin your order.</p>
+          <p class="text-xs text-sand mt-2 font-light max-w-xs">Select a ${escapeHtml(store.settings.craftCard1Value || '25%')} extrait spray, pure attar oil, or gift combo to begin your order.</p>
           <button type="button" id="emptyCartBrowseBtn" class="btn-gold-outline mt-6 px-6 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase cursor-pointer">
             Explore Collection
           </button>
@@ -1775,6 +1997,36 @@
       tab.addEventListener('click', () => switchSettingsTab(tab.getAttribute('data-settings-tab')));
     });
     $('#saveSettingsBtn').addEventListener('click', handleSaveSettings);
+
+    // Live benchmark bar length % readouts inside Page Text tab
+    const marketRange = $('#setBenchmarkMarketPercent');
+    const marketRangeVal = $('#setBenchmarkMarketPercentVal');
+    if (marketRange && marketRangeVal) {
+      marketRange.addEventListener('input', () => {
+        marketRangeVal.textContent = `${marketRange.value}%`;
+      });
+    }
+    const brandRange = $('#setBenchmarkBrandPercent');
+    const brandRangeVal = $('#setBenchmarkBrandPercentVal');
+    if (brandRange && brandRangeVal) {
+      brandRange.addEventListener('input', () => {
+        brandRangeVal.textContent = `${brandRange.value}%`;
+      });
+    }
+
+    // Tap-to-edit directly on page sections when Owner Studio is unlocked
+    $$('[data-edit-target]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (!ownerUnlocked) return;
+        // Let navigation anchor links inside an editable banner still jump when not unlocked;
+        // while unlocked, tap opens the editor for that banner
+        e.preventDefault();
+        e.stopPropagation();
+        const fieldId = el.getAttribute('data-edit-target');
+        const tab = el.getAttribute('data-edit-tab') || 'content';
+        openSettingsModal(tab, fieldId);
+      });
+    });
 
     // Custom brand logo upload / reset
     $('#brandLogoInput').addEventListener('change', async (e) => {
