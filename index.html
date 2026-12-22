@@ -53,7 +53,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body class="relative bg-obsidian text-ivory selection:bg-gold/30 selection:text-goldLight">
 
@@ -100,9 +100,10 @@
         </a>
 
         <!-- Desktop / Tablet Navigation Links -->
-        <nav class="hidden md:flex items-center gap-5 lg:gap-9 text-[10px] lg:text-[11px] tracking-[0.18em] lg:tracking-[0.24em] uppercase text-sand font-medium shrink-0">
+        <nav class="hidden md:flex items-center gap-4 lg:gap-8 text-[10px] lg:text-[11px] tracking-[0.16em] lg:tracking-[0.22em] uppercase text-sand font-medium shrink-0">
+          <a href="#compare" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Compare</a>
           <a href="#collection" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Collection</a>
-          <a href="#craft" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Our Craft</a>
+          <a href="#craft" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Craft</a>
           <a href="#prive" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Priv&eacute; Circle</a>
         </nav>
 
@@ -157,6 +158,7 @@
     <!-- Mobile Dropdown Navigation -->
     <div id="mobileNav" class="hidden md:hidden border-t border-gold/15 bg-obsidian/96 backdrop-blur-xl">
       <nav class="px-5 py-4 flex flex-col gap-3 text-xs tracking-[0.24em] uppercase text-sand">
+        <a href="#compare" class="py-2 border-b border-gold/10 hover:text-goldLight transition-colors">Compare</a>
         <a href="#collection" class="py-2 border-b border-gold/10 hover:text-goldLight transition-colors">Collection</a>
         <a href="#craft" class="py-2 border-b border-gold/10 hover:text-goldLight transition-colors">Our Craft</a>
         <a href="#prive" class="py-2 hover:text-goldLight transition-colors">Priv&eacute; Circle</a>
@@ -262,23 +264,231 @@
             Explore Collection
           </a>
           <a
-            href="#craft"
+            href="#compare"
             class="btn-gold-outline w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-center"
           >
-            The Craft of Purity
+            Why Al Naqwa
           </a>
         </div>
       </div>
 
       <!-- Subtle Scroll Cue -->
       <a
-        href="#collection"
+        href="#compare"
         class="relative z-10 mt-7 sm:mt-8 flex flex-col items-center gap-1.5 text-sand/60 hover:text-goldLight transition-colors"
-        aria-label="Scroll to Signature Collection"
+        aria-label="Scroll to comparison"
       >
         <span class="text-[9px] tracking-[0.34em] uppercase">Discover</span>
         <span class="w-px h-6 bg-gradient-to-b from-gold/55 to-transparent"></span>
       </a>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <!-- ==================== 3B. TWO-TABLE COMPARISON (LOCAL VS WHY AL NAQWA) ==================== -->
+    <section
+      id="compare"
+      class="relative py-16 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-10 overflow-hidden bg-gradient-to-b from-obsidian via-[#0c110f] to-obsidian"
+    >
+      <div class="relative z-10 max-w-6xl mx-auto">
+        <!-- Section Heading -->
+        <div class="text-center mb-10 sm:mb-14 reveal max-w-2xl mx-auto px-3 py-2" data-edit-target="setBenchmarkTitle" data-edit-tab="content">
+          <p id="benchmarkLabelDisplay" class="text-[11px] tracking-[0.36em] uppercase text-gold/90 mb-3">
+            The Standard Compared
+          </p>
+          <h2 id="benchmarkTitleDisplay" class="font-display text-2xl sm:text-4xl lg:text-[2.85rem] tracking-[0.11em] uppercase text-ivory font-medium leading-tight">
+            Local Fragrances vs Al Naqwa
+          </h2>
+          <p id="benchmarkDescDisplay" class="text-sm sm:text-base text-sand max-w-xl mx-auto mt-3.5 font-light leading-relaxed">
+            See what truly separates ordinary market sprays from our small-batch concentrated extrait.
+          </p>
+          <div class="gold-divider-short w-28 mx-auto mt-5"></div>
+        </div>
+
+        <!-- Two Side-by-Side Comparison Tables -->
+        <div class="relative grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-9 items-stretch">
+          <!-- Centered VS Gold Medallion (Desktop / Tablet) -->
+          <div
+            class="compare-vs-badge hidden md:flex items-center justify-center w-12 h-12 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none"
+            aria-hidden="true"
+          >
+            <span class="font-display text-xs tracking-[0.18em] text-goldLight font-semibold">VS</span>
+          </div>
+
+          <!-- TABLE 1: LOCAL FRAGRANCES -->
+          <article
+            class="compare-card-local rounded-3xl p-6 sm:p-8 lg:p-9 flex flex-col reveal"
+            data-edit-target="setLocalPoint1"
+            data-edit-tab="content"
+          >
+            <div class="flex items-start justify-between gap-3 mb-6">
+              <div>
+                <p class="text-[10px] tracking-[0.28em] uppercase text-sand/65 mb-1.5">Standard Market</p>
+                <h3 id="benchmarkMarketLabelDisplay" class="font-display text-xl sm:text-2xl tracking-[0.1em] uppercase text-ivory/80 font-medium">
+                  Local Fragrances
+                </h3>
+              </div>
+              <span class="w-9 h-9 rounded-full compare-icon-local flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </span>
+            </div>
+
+            <!-- Oil Concentration Mini-Gauge -->
+            <div class="mb-7">
+              <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                <span class="text-sand/70 uppercase tracking-[0.16em] text-[10px]">Oil Ratio</span>
+                <span id="benchmarkMarketTextDisplay" class="text-sand font-medium tabular-nums">5% &ndash; 15% Oil</span>
+              </div>
+              <div class="compare-bar-track">
+                <div
+                  id="benchmarkMarketBar"
+                  class="compare-bar-fill bg-gradient-to-r from-sand/30 to-sand/60"
+                  style="width: 30%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Table Rows -->
+            <ul class="space-y-3 mt-auto" aria-label="Local fragrances comparison points">
+              <li class="compare-row compare-row-local flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-ivory/8 bg-obsidian/50">
+                <span class="compare-icon-local w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </span>
+                <span id="localPoint1Display" class="text-sm sm:text-[15px] text-sand leading-snug">
+                  5%&ndash;15% oil concentration
+                </span>
+              </li>
+
+              <li class="compare-row compare-row-local flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-ivory/8 bg-obsidian/50">
+                <span class="compare-icon-local w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </span>
+                <span id="localPoint2Display" class="text-sm sm:text-[15px] text-sand leading-snug">
+                  Low-grade essential oils
+                </span>
+              </li>
+
+              <li class="compare-row compare-row-local flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-ivory/8 bg-obsidian/50">
+                <span class="compare-icon-local w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </span>
+                <span id="localPoint3Display" class="text-sm sm:text-[15px] text-sand leading-snug">
+                  Lower longevity
+                </span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Mobile VS Divider -->
+          <div class="flex md:hidden items-center justify-center -my-3 z-20 pointer-events-none" aria-hidden="true">
+            <div class="compare-vs-badge flex items-center justify-center w-10 h-10 rounded-full">
+              <span class="font-display text-[10px] tracking-[0.18em] text-goldLight font-semibold">VS</span>
+            </div>
+          </div>
+
+          <!-- TABLE 2: WHY AL NAQWA -->
+          <article
+            class="compare-card-naqwa rounded-3xl p-6 sm:p-8 lg:p-9 flex flex-col reveal reveal-delay-1"
+            data-edit-target="setNaqwaPoint1"
+            data-edit-tab="content"
+          >
+            <!-- Faint Calligraphy Crest Accent Watermark -->
+            <img
+              src="./logo-crest.png"
+              alt=""
+              aria-hidden="true"
+              data-brand-logo="crest"
+              class="watermark-crest-subtle w-64 sm:w-72 h-auto -right-10 -bottom-10 pointer-events-none"
+            />
+
+            <div class="relative z-10 flex items-start justify-between gap-3 mb-6">
+              <div>
+                <p class="text-[10px] tracking-[0.28em] uppercase text-goldLight/90 mb-1.5">&bull; The Purest &bull; The Finest &bull;</p>
+                <h3 id="benchmarkBrandLabelDisplay" class="font-display text-xl sm:text-2xl tracking-[0.1em] uppercase text-gold-foil font-semibold">
+                  Why Al Naqwa
+                </h3>
+              </div>
+              <span class="w-9 h-9 rounded-full compare-icon-naqwa flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </span>
+            </div>
+
+            <!-- Oil Concentration Mini-Gauge -->
+            <div class="relative z-10 mb-7">
+              <div class="flex items-center justify-between text-xs mb-2 gap-2">
+                <span class="text-goldLight/85 uppercase tracking-[0.16em] text-[10px] font-medium">Oil Ratio</span>
+                <span id="benchmarkBrandTextDisplay" class="text-goldLight font-semibold tabular-nums">25%&plusmn; Oil</span>
+              </div>
+              <div class="compare-bar-track">
+                <div
+                  id="benchmarkBrandBar"
+                  class="compare-bar-fill compare-bar-gold"
+                  style="width: 63%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Table Rows -->
+            <ul class="relative z-10 space-y-3 mt-auto" aria-label="Why Al Naqwa comparison points">
+              <li class="compare-row compare-row-naqwa flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-gold/25 bg-obsidian/55">
+                <span class="compare-icon-naqwa w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </span>
+                <span id="naqwaPoint1Display" class="text-sm sm:text-[15px] text-ivory font-medium leading-snug">
+                  25%&plusmn; oil concentration
+                </span>
+              </li>
+
+              <li class="compare-row compare-row-naqwa flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-gold/25 bg-obsidian/55">
+                <span class="compare-icon-naqwa w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </span>
+                <span id="naqwaPoint2Display" class="text-sm sm:text-[15px] text-ivory font-medium leading-snug">
+                  Premium-grade essential oils
+                </span>
+              </li>
+
+              <li class="compare-row compare-row-naqwa flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border border-gold/25 bg-obsidian/55">
+                <span class="compare-icon-naqwa w-7 h-7 rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </span>
+                <span id="naqwaPoint3Display" class="text-sm sm:text-[15px] text-ivory font-medium leading-snug">
+                  Higher longevity
+                </span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Subtle CTA to jump straight to Collection -->
+        <div class="text-center mt-10 sm:mt-12 reveal">
+          <a
+            href="#collection"
+            class="btn-gold-outline inline-flex items-center gap-2.5 px-7 py-3 rounded-full text-[11px] font-medium tracking-[0.2em] uppercase"
+          >
+            <span>Explore Signature Collection</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+            </svg>
+          </a>
+        </div>
+      </div>
     </section>
 
     <div class="gold-divider"></div>
@@ -401,41 +611,6 @@
               Every batch rests in darkness so notes fuse into a smooth, seamless trail.
             </p>
           </article>
-        </div>
-
-        <!-- Editorial Concentration Comparison Band -->
-        <div class="mt-10 lg:mt-12 atelier-card rounded-2xl p-6 sm:p-8 lg:p-10 reveal" data-edit-target="setBenchmarkBrandText" data-edit-tab="content">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-4">
-              <p id="benchmarkLabelDisplay" class="text-[10px] tracking-[0.32em] uppercase text-gold/85 mb-2">Concentration Benchmark</p>
-              <h3 id="benchmarkTitleDisplay" class="font-display text-xl sm:text-2xl tracking-[0.08em] uppercase text-ivory">
-                Why Oil Ratio Matters
-              </h3>
-              <p id="benchmarkDescDisplay" class="text-xs sm:text-sm text-sand mt-2 font-light leading-relaxed">
-                Pure perfume oil density defines sillage, longevity, and depth in tropical warmth.
-              </p>
-            </div>
-            <div class="lg:col-span-8 space-y-5">
-              <div>
-                <div class="flex items-center justify-between text-xs mb-2 gap-3">
-                  <span id="benchmarkMarketLabelDisplay" class="text-sand tracking-wider uppercase">Standard Market Spray (EDT / EDP)</span>
-                  <span id="benchmarkMarketTextDisplay" class="text-sand tabular-nums shrink-0">10% &ndash; 15% Oil</span>
-                </div>
-                <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden">
-                  <div id="benchmarkMarketBar" class="h-full rounded-full bg-sand/45 transition-all duration-500" style="width: 30%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex items-center justify-between text-xs mb-2 gap-3">
-                  <span id="benchmarkBrandLabelDisplay" class="text-goldLight tracking-wider uppercase font-medium">Al Naqwa Concentrated Extrait</span>
-                  <span id="benchmarkBrandTextDisplay" class="text-goldLight font-semibold tabular-nums shrink-0">25%&plusmn; Oil</span>
-                </div>
-                <div class="h-2 rounded-full bg-ivory/10 overflow-hidden">
-                  <div id="benchmarkBrandBar" class="h-full rounded-full bg-gradient-to-r from-[#9D7A22] via-gold to-goldLight shadow-[0_0_16px_rgba(212,175,55,0.45)] transition-all duration-500" style="width: 63%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1063,16 +1238,16 @@
             </div>
           </div>
 
-          <!-- Concentration Benchmark Box -->
-          <div class="rounded-2xl border border-gold/18 bg-obsidian/45 p-4 space-y-3">
-            <p class="font-display text-xs tracking-[0.18em] uppercase text-goldLight">Concentration Comparison Bar</p>
+          <!-- Two-Table Comparison Section -->
+          <div class="rounded-2xl border border-gold/18 bg-obsidian/45 p-4 space-y-4">
+            <p class="font-display text-xs tracking-[0.18em] uppercase text-goldLight">Comparison Tables (Local vs Why Al Naqwa)</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="setBenchmarkLabel" class="block text-[11px] text-sand mb-1">Small Label</label>
                 <input id="setBenchmarkLabel" type="text" class="luxury-input text-xs" />
               </div>
               <div>
-                <label for="setBenchmarkTitle" class="block text-[11px] text-sand mb-1">Title</label>
+                <label for="setBenchmarkTitle" class="block text-[11px] text-sand mb-1">Section Title</label>
                 <input id="setBenchmarkTitle" type="text" class="luxury-input text-xs" />
               </div>
             </div>
@@ -1080,38 +1255,62 @@
               <label for="setBenchmarkDesc" class="block text-[11px] text-sand mb-1">Short Description</label>
               <input id="setBenchmarkDesc" type="text" class="luxury-input text-xs" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <div class="sm:col-span-2">
-                <label for="setBenchmarkMarketLabel" class="block text-[10px] text-sand mb-1">Standard Bar Label</label>
-                <input id="setBenchmarkMarketLabel" type="text" class="luxury-input text-xs" />
+
+            <div class="gold-divider"></div>
+
+            <!-- Local Fragrances Table Controls -->
+            <div class="space-y-2.5">
+              <p class="text-[11px] font-medium text-sand uppercase tracking-wider">Table 1 &mdash; Local Fragrances</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label for="setBenchmarkMarketLabel" class="block text-[10px] text-sand mb-1">Table Title</label>
+                  <input id="setBenchmarkMarketLabel" type="text" class="luxury-input text-xs" />
+                </div>
+                <div>
+                  <label for="setBenchmarkMarketText" class="block text-[10px] text-sand mb-1">Oil Ratio Text</label>
+                  <input id="setBenchmarkMarketText" type="text" class="luxury-input text-xs" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="setBenchmarkMarketPercent" class="flex justify-between text-[10px] text-sand mb-1">
+                    <span>Oil Bar Length</span>
+                    <span id="setBenchmarkMarketPercentVal" class="text-goldLight tabular-nums">30%</span>
+                  </label>
+                  <input id="setBenchmarkMarketPercent" type="range" min="5" max="100" step="1" class="w-full accent-[#D4AF37]" />
+                </div>
               </div>
-              <div>
-                <label for="setBenchmarkMarketText" class="block text-[10px] text-sand mb-1">Standard % Text</label>
-                <input id="setBenchmarkMarketText" type="text" class="luxury-input text-xs" />
-              </div>
-              <div class="sm:col-span-3">
-                <label for="setBenchmarkMarketPercent" class="flex justify-between text-[10px] text-sand mb-1">
-                  <span>Standard Bar Length</span>
-                  <span id="setBenchmarkMarketPercentVal" class="text-goldLight tabular-nums">30%</span>
-                </label>
-                <input id="setBenchmarkMarketPercent" type="range" min="5" max="100" step="1" class="w-full accent-[#D4AF37]" />
+              <div class="space-y-2 pt-1">
+                <input id="setLocalPoint1" type="text" class="luxury-input text-xs" placeholder="Point 1 (e.g., 5%–15% oil concentration)" />
+                <input id="setLocalPoint2" type="text" class="luxury-input text-xs" placeholder="Point 2 (e.g., Low-grade essential oils)" />
+                <input id="setLocalPoint3" type="text" class="luxury-input text-xs" placeholder="Point 3 (e.g., Lower longevity)" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <div class="sm:col-span-2">
-                <label for="setBenchmarkBrandLabel" class="block text-[10px] text-sand mb-1">Al Naqwa Bar Label</label>
-                <input id="setBenchmarkBrandLabel" type="text" class="luxury-input text-xs" />
+
+            <div class="gold-divider"></div>
+
+            <!-- Why Al Naqwa Table Controls -->
+            <div class="space-y-2.5">
+              <p class="text-[11px] font-medium text-goldLight uppercase tracking-wider">Table 2 &mdash; Why Al Naqwa</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label for="setBenchmarkBrandLabel" class="block text-[10px] text-sand mb-1">Table Title</label>
+                  <input id="setBenchmarkBrandLabel" type="text" class="luxury-input text-xs" />
+                </div>
+                <div>
+                  <label for="setBenchmarkBrandText" class="block text-[10px] text-sand mb-1">Oil Ratio Text</label>
+                  <input id="setBenchmarkBrandText" type="text" class="luxury-input text-xs" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="setBenchmarkBrandPercent" class="flex justify-between text-[10px] text-sand mb-1">
+                    <span>Oil Bar Length</span>
+                    <span id="setBenchmarkBrandPercentVal" class="text-goldLight tabular-nums">63%</span>
+                  </label>
+                  <input id="setBenchmarkBrandPercent" type="range" min="5" max="100" step="1" class="w-full accent-[#D4AF37]" />
+                </div>
               </div>
-              <div>
-                <label for="setBenchmarkBrandText" class="block text-[10px] text-sand mb-1">Al Naqwa % Text</label>
-                <input id="setBenchmarkBrandText" type="text" class="luxury-input text-xs" />
-              </div>
-              <div class="sm:col-span-3">
-                <label for="setBenchmarkBrandPercent" class="flex justify-between text-[10px] text-sand mb-1">
-                  <span>Al Naqwa Bar Length</span>
-                  <span id="setBenchmarkBrandPercentVal" class="text-goldLight tabular-nums">63%</span>
-                </label>
-                <input id="setBenchmarkBrandPercent" type="range" min="5" max="100" step="1" class="w-full accent-[#D4AF37]" />
+              <div class="space-y-2 pt-1">
+                <input id="setNaqwaPoint1" type="text" class="luxury-input text-xs" placeholder="Point 1 (e.g., 25%± oil concentration)" />
+                <input id="setNaqwaPoint2" type="text" class="luxury-input text-xs" placeholder="Point 2 (e.g., Premium-grade essential oils)" />
+                <input id="setNaqwaPoint3" type="text" class="luxury-input text-xs" placeholder="Point 3 (e.g., Higher longevity)" />
               </div>
             </div>
           </div>
@@ -1302,6 +1501,6 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md" aria-live="polite"></div>
 
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

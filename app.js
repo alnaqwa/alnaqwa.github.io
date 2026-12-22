@@ -12,7 +12,7 @@
   const OWNER_SESSION_KEY = 'al_naqwa_owner_unlocked';
 
   const DEFAULT_STORE = {
-    version: 3,
+    version: 4,
     updatedAt: null,
     settings: {
       brandName: 'AL NAQWA FRAGRANCES',
@@ -41,16 +41,22 @@
       craftCard3Title: '14-Day Small-Batch Maceration',
       craftCard3Desc:
         'Every batch rests in darkness so notes fuse into a smooth, seamless trail.',
-      benchmarkLabel: 'Concentration Benchmark',
-      benchmarkTitle: 'Why Oil Ratio Matters',
+      benchmarkLabel: 'The Standard Compared',
+      benchmarkTitle: 'Local Fragrances vs Al Naqwa',
       benchmarkDesc:
-        'Pure perfume oil density defines sillage, longevity, and depth in tropical warmth.',
-      benchmarkMarketLabel: 'Standard Market Spray (EDT / EDP)',
-      benchmarkMarketText: '10% – 15% Oil',
+        'See what truly separates ordinary market sprays from our small-batch concentrated extrait.',
+      benchmarkMarketLabel: 'Local Fragrances',
+      benchmarkMarketText: '5% – 15% Oil',
       benchmarkMarketPercent: 30,
-      benchmarkBrandLabel: 'Al Naqwa Concentrated Extrait',
+      localPoint1: '5%–15% oil concentration',
+      localPoint2: 'Low-grade essential oils',
+      localPoint3: 'Lower longevity',
+      benchmarkBrandLabel: 'Why Al Naqwa',
       benchmarkBrandText: '25%± Oil',
       benchmarkBrandPercent: 63,
+      naqwaPoint1: '25%± oil concentration',
+      naqwaPoint2: 'Premium-grade essential oils',
+      naqwaPoint3: 'Higher longevity',
       priveLabel: 'The Al Naqwa Privé Circle • Pioneer Customers Only',
       priveTitle: 'Buy 5, Receive Your 6th Fragrance Free — For Life',
       priveDesc:
@@ -199,7 +205,7 @@
     if (!raw || typeof raw !== 'object') return base;
     if (raw.settings && typeof raw.settings === 'object') {
       base.settings = { ...base.settings, ...raw.settings };
-      if ((Number(raw.version) || 1) < 3) {
+      if ((Number(raw.version) || 1) < 4) {
         const swapIfDefault = (key, oldValues) => {
           if (oldValues.includes(base.settings[key])) {
             base.settings[key] = DEFAULT_STORE.settings[key];
@@ -214,6 +220,17 @@
         ]);
         swapIfDefault('craftCard1Value', ['35%–40%', '25%']);
         swapIfDefault('craftCard1Title', ['35%–40% Pure Extrait Sprays', '25% Pure Extrait Sprays']);
+        swapIfDefault('benchmarkLabel', ['Concentration Benchmark']);
+        swapIfDefault('benchmarkTitle', ['Why Oil Ratio Matters']);
+        swapIfDefault('benchmarkDesc', [
+          'Pure perfume oil density defines sillage, longevity, and depth in tropical warmth.',
+        ]);
+        swapIfDefault('benchmarkMarketLabel', ['Standard Market Spray (EDT / EDP)']);
+        swapIfDefault('benchmarkMarketText', ['10% – 15% Oil']);
+        swapIfDefault('benchmarkBrandLabel', [
+          'Al Naqwa Ultra-Concentrated Extrait',
+          'Al Naqwa Concentrated Extrait',
+        ]);
         swapIfDefault('benchmarkBrandText', ['35% – 40% Oil', '25% Oil']);
         swapIfDefault('priveLabel', ['The Al Naqwa Privé Circle']);
         swapIfDefault('priveTitle', ['Buy 4, Receive Your 5th Fragrance Free — For Life']);
@@ -465,14 +482,20 @@
     setText('#craftCard3TitleDisplay', s.craftCard3Title, d.craftCard3Title);
     setText('#craftCard3DescDisplay', s.craftCard3Desc, d.craftCard3Desc);
 
-    // Concentration Benchmark Bar
+    // Two-Table Comparison Section
     setText('#benchmarkLabelDisplay', s.benchmarkLabel, d.benchmarkLabel);
     setText('#benchmarkTitleDisplay', s.benchmarkTitle, d.benchmarkTitle);
     setText('#benchmarkDescDisplay', s.benchmarkDesc, d.benchmarkDesc);
     setText('#benchmarkMarketLabelDisplay', s.benchmarkMarketLabel, d.benchmarkMarketLabel);
     setText('#benchmarkMarketTextDisplay', s.benchmarkMarketText, d.benchmarkMarketText);
+    setText('#localPoint1Display', s.localPoint1, d.localPoint1);
+    setText('#localPoint2Display', s.localPoint2, d.localPoint2);
+    setText('#localPoint3Display', s.localPoint3, d.localPoint3);
     setText('#benchmarkBrandLabelDisplay', s.benchmarkBrandLabel, d.benchmarkBrandLabel);
     setText('#benchmarkBrandTextDisplay', s.benchmarkBrandText, d.benchmarkBrandText);
+    setText('#naqwaPoint1Display', s.naqwaPoint1, d.naqwaPoint1);
+    setText('#naqwaPoint2Display', s.naqwaPoint2, d.naqwaPoint2);
+    setText('#naqwaPoint3Display', s.naqwaPoint3, d.naqwaPoint3);
 
     const marketBar = $('#benchmarkMarketBar');
     if (marketBar) marketBar.style.width = `${Math.min(100, Math.max(5, Number(s.benchmarkMarketPercent) || 30))}%`;
@@ -1245,6 +1268,9 @@
     setVal('#setBenchmarkMarketPercent', marketPct);
     const marketPctVal = $('#setBenchmarkMarketPercentVal');
     if (marketPctVal) marketPctVal.textContent = `${marketPct}%`;
+    setVal('#setLocalPoint1', s.localPoint1, d.localPoint1);
+    setVal('#setLocalPoint2', s.localPoint2, d.localPoint2);
+    setVal('#setLocalPoint3', s.localPoint3, d.localPoint3);
 
     setVal('#setBenchmarkBrandLabel', s.benchmarkBrandLabel, d.benchmarkBrandLabel);
     setVal('#setBenchmarkBrandText', s.benchmarkBrandText, d.benchmarkBrandText);
@@ -1252,6 +1278,9 @@
     setVal('#setBenchmarkBrandPercent', brandPct);
     const brandPctVal = $('#setBenchmarkBrandPercentVal');
     if (brandPctVal) brandPctVal.textContent = `${brandPct}%`;
+    setVal('#setNaqwaPoint1', s.naqwaPoint1, d.naqwaPoint1);
+    setVal('#setNaqwaPoint2', s.naqwaPoint2, d.naqwaPoint2);
+    setVal('#setNaqwaPoint3', s.naqwaPoint3, d.naqwaPoint3);
 
     setVal('#setPriveLabel', s.priveLabel, d.priveLabel);
     setVal('#setPriveTitle', s.priveTitle, d.priveTitle);
@@ -1367,12 +1396,18 @@
       100,
       Math.max(5, Number($('#setBenchmarkMarketPercent')?.value) || d.benchmarkMarketPercent)
     );
+    store.settings.localPoint1 = getText('#setLocalPoint1', d.localPoint1);
+    store.settings.localPoint2 = getText('#setLocalPoint2', d.localPoint2);
+    store.settings.localPoint3 = getText('#setLocalPoint3', d.localPoint3);
     store.settings.benchmarkBrandLabel = getText('#setBenchmarkBrandLabel', d.benchmarkBrandLabel);
     store.settings.benchmarkBrandText = getText('#setBenchmarkBrandText', d.benchmarkBrandText);
     store.settings.benchmarkBrandPercent = Math.min(
       100,
       Math.max(5, Number($('#setBenchmarkBrandPercent')?.value) || d.benchmarkBrandPercent)
     );
+    store.settings.naqwaPoint1 = getText('#setNaqwaPoint1', d.naqwaPoint1);
+    store.settings.naqwaPoint2 = getText('#setNaqwaPoint2', d.naqwaPoint2);
+    store.settings.naqwaPoint3 = getText('#setNaqwaPoint3', d.naqwaPoint3);
 
     store.settings.priveLabel = getText('#setPriveLabel', d.priveLabel);
     store.settings.priveTitle = getText('#setPriveTitle', d.priveTitle);
