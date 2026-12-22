@@ -9,9 +9,9 @@ A cinematic, mobile-first luxury e-commerce storefront for **Al Naqwa Fragrances
 - **Brand Identity & Seamless Logo Integration**
   - Custom transparent gold calligraphy crest assets (`logo.png`, `logo-crest.png`, `favicon.png`) integrated into the 1.2s cinematic preloader, sticky glassmorphic navbar, hero centerpiece with warm ambient halo, subtle 4.5%–5% section watermarks, velvet empty-product cards, and centered footer.
   - Upload/swap the brand logo directly inside **Owner Studio → Brand & Logo**.
-- **25% Concentrated Extrait Positioning (Fully Editable)**
-  - Editorial *Craft of Purity* showcase highlighting 25% extrait sprays, IPM-blended non-greasy attar oils, and 14-day small-batch maceration — all editable anytime.
-  - *The Al Naqwa Privé Circle* loyalty banner: Buy 4, receive your 5th fragrance free — for life.
+- **25%± Concentrated Extrait Positioning (Fully Editable)**
+  - Editorial *Craft of Purity* showcase highlighting 25%± extrait sprays, IPM-blended non-greasy attar oils, and 14-day small-batch maceration — all editable anytime.
+  - *The Al Naqwa Privé Circle* loyalty banner: Buy 5, receive your 6th fragrance free — for life *(exclusively for pioneer customers)*.
 - **Blank Customizable Catalog & Owner Studio**
   - Starts cleanly blank so you can build your exact catalog without editing code.
   - Tap the **Studio** lock button in the top bar (or **Owner Studio** in the footer).

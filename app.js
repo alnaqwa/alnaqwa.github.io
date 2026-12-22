@@ -12,14 +12,14 @@
   const OWNER_SESSION_KEY = 'al_naqwa_owner_unlocked';
 
   const DEFAULT_STORE = {
-    version: 2,
+    version: 3,
     updatedAt: null,
     settings: {
       brandName: 'AL NAQWA FRAGRANCES',
       arabicName: 'النقوة',
       motto: '• THE PUREST • THE FINEST •',
       heroEyebrow: 'Dhaka, Bangladesh • Haute Parfumerie',
-      heroHeadline: '25% CONCENTRATED EXTRAIT DE PARFUM',
+      heroHeadline: '25%± CONCENTRATED EXTRAIT DE PARFUM',
       heroSubheadline:
         "Hand-blended with top-tier oils and matured for 14 days for lasting longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts.",
       collectionLabel: 'The Boutique',
@@ -29,8 +29,8 @@
       craftTitle: 'The Craft of Purity',
       craftSubtitle:
         'Engineered without shortcuts for humid summers, evening gatherings, and enduring skin presence.',
-      craftCard1Value: '25%',
-      craftCard1Title: '25% Pure Extrait Sprays',
+      craftCard1Value: '25%±',
+      craftCard1Title: '25%± Pure Extrait Sprays',
       craftCard1Desc:
         'Far beyond mass-market 10%–15% watered-down sprays; built to project effortlessly and linger on fabric for 24+ hours.',
       craftCard2Value: 'IPM',
@@ -49,14 +49,14 @@
       benchmarkMarketText: '10% – 15% Oil',
       benchmarkMarketPercent: 30,
       benchmarkBrandLabel: 'Al Naqwa Concentrated Extrait',
-      benchmarkBrandText: '25% Oil',
+      benchmarkBrandText: '25%± Oil',
       benchmarkBrandPercent: 63,
-      priveLabel: 'The Al Naqwa Privé Circle',
-      priveTitle: 'Buy 4, Receive Your 5th Fragrance Free — For Life',
+      priveLabel: 'The Al Naqwa Privé Circle • Pioneer Customers Only',
+      priveTitle: 'Buy 5, Receive Your 6th Fragrance Free — For Life',
       priveDesc:
-        'Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Collect four, and your fifth bottle is our gift to you.',
+        'Exclusively for our pioneer customers. Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Complete five purchases, and your sixth bottle is our gift to you.',
       priveButtonText: 'Begin Your Collection',
-      footerTagline: 'Dhaka, Bangladesh • Cash on Delivery Nationwide • 25% Extrait & Pure Attars',
+      footerTagline: 'Dhaka, Bangladesh • Cash on Delivery Nationwide • 25%± Extrait & Pure Attars',
       whatsappNumber: '8801XXXXXXXXX',
       facebookHandle: 'al naqwa',
       facebookUrl: 'https://www.facebook.com/search/top?q=al%20naqwa',
@@ -199,16 +199,32 @@
     if (!raw || typeof raw !== 'object') return base;
     if (raw.settings && typeof raw.settings === 'object') {
       base.settings = { ...base.settings, ...raw.settings };
-      if ((Number(raw.version) || 1) < 2) {
-        if (base.settings.heroHeadline === '35%–40% ULTRA-CONCENTRATED EXTRAIT DE PARFUM') {
-          base.settings.heroHeadline = DEFAULT_STORE.settings.heroHeadline;
-        }
-        if (
-          base.settings.heroSubheadline ===
-          "Hand-blended with top-tier oils and matured for 14 days for 16+ hour longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts."
-        ) {
-          base.settings.heroSubheadline = DEFAULT_STORE.settings.heroSubheadline;
-        }
+      if ((Number(raw.version) || 1) < 3) {
+        const swapIfDefault = (key, oldValues) => {
+          if (oldValues.includes(base.settings[key])) {
+            base.settings[key] = DEFAULT_STORE.settings[key];
+          }
+        };
+        swapIfDefault('heroHeadline', [
+          '35%–40% ULTRA-CONCENTRATED EXTRAIT DE PARFUM',
+          '25% CONCENTRATED EXTRAIT DE PARFUM',
+        ]);
+        swapIfDefault('heroSubheadline', [
+          "Hand-blended with top-tier oils and matured for 14 days for 16+ hour longevity and unmistakable projection in Bangladesh's climate. Zero fillers. Zero shortcuts.",
+        ]);
+        swapIfDefault('craftCard1Value', ['35%–40%', '25%']);
+        swapIfDefault('craftCard1Title', ['35%–40% Pure Extrait Sprays', '25% Pure Extrait Sprays']);
+        swapIfDefault('benchmarkBrandText', ['35% – 40% Oil', '25% Oil']);
+        swapIfDefault('priveLabel', ['The Al Naqwa Privé Circle']);
+        swapIfDefault('priveTitle', ['Buy 4, Receive Your 5th Fragrance Free — For Life']);
+        swapIfDefault('priveDesc', [
+          'Every qualifying purchase of our 6ml+ pure attars and 30ml+ ultra-concentrated extrait sprays counts toward your lifetime Privé Circle record. Collect four, and your fifth bottle is our gift to you.',
+          'Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Collect four, and your fifth bottle is our gift to you.',
+        ]);
+        swapIfDefault('footerTagline', [
+          'Dhaka, Bangladesh • Cash on Delivery Nationwide • 35%–40% Extrait & Pure Attars',
+          'Dhaka, Bangladesh • Cash on Delivery Nationwide • 25% Extrait & Pure Attars',
+        ]);
       }
       base.settings.deliveryInsideDhaka = Math.max(0, Number(base.settings.deliveryInsideDhaka) || 0);
       base.settings.deliveryOutsideDhaka = Math.max(0, Number(base.settings.deliveryOutsideDhaka) || 0);
@@ -226,7 +242,7 @@
           category: ['Ultra Extrait Spray', 'Pure Attar', 'Luxury Combo'].includes(p.category)
             ? p.category
             : 'Ultra Extrait Spray',
-          concentration: String(p.concentration || '25% Extrait').trim(),
+          concentration: String(p.concentration || '25%± Extrait').trim(),
           size: String(p.size || '30ml').trim(),
           price: Math.max(0, Math.round(Number(p.price) || 0)),
           compareAtPrice: p.compareAtPrice ? Math.max(0, Math.round(Number(p.compareAtPrice) || 0)) : null,
@@ -606,7 +622,7 @@
                 New Collection Arriving Soon
               </h3>
               <p class="text-sm text-sand max-w-md leading-relaxed font-light mb-8">
-                Our next small batch of ${escapeHtml(store.settings.craftCard1Value || '25%')} extrait de parfum and pure IPM-blended attar oils is currently maturing in darkness. Reserve early or explore our craft below.
+                Our next small batch of ${escapeHtml(store.settings.craftCard1Value || '25%±')} extrait de parfum and pure IPM-blended attar oils is currently maturing in darkness. Reserve early or explore our craft below.
               </p>
               <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                 <a
@@ -1081,7 +1097,7 @@
       $('#prodCategory').value =
         defaultCategory && defaultCategory !== 'All' ? defaultCategory : 'Ultra Extrait Spray';
       $('#prodConcentration').value =
-        $('#prodCategory').value === 'Pure Attar' ? 'Pure Attar Oil' : '25% Extrait';
+        $('#prodCategory').value === 'Pure Attar' ? 'Pure Attar Oil' : '25%± Extrait';
       $('#prodSize').value = $('#prodCategory').value === 'Pure Attar' ? '12ml' : '30ml';
       currentProductImage = '';
       $('#prodImageUrl').value = '';
@@ -1142,7 +1158,7 @@
       id: $('#prodId').value || generateId(),
       name,
       category: $('#prodCategory').value,
-      concentration: $('#prodConcentration').value.trim() || '25% Extrait',
+      concentration: $('#prodConcentration').value.trim() || '25%± Extrait',
       size: $('#prodSize').value.trim() || '30ml',
       price: Math.round(priceRaw),
       compareAtPrice: Number.isFinite(compareVal) && compareVal > 0 ? Math.round(compareVal) : null,
@@ -1517,7 +1533,7 @@
         <div class="py-16 text-center flex flex-col items-center">
           <img src="${escapeHtml(logo.src)}" alt="Al Naqwa" class="w-20 h-auto opacity-45 mb-5 ${logoCls}" />
           <p class="font-display text-base tracking-[0.14em] uppercase text-ivory/85">Your bag is empty</p>
-          <p class="text-xs text-sand mt-2 font-light max-w-xs">Select a ${escapeHtml(store.settings.craftCard1Value || '25%')} extrait spray, pure attar oil, or gift combo to begin your order.</p>
+          <p class="text-xs text-sand mt-2 font-light max-w-xs">Select a ${escapeHtml(store.settings.craftCard1Value || '25%±')} extrait spray, pure attar oil, or gift combo to begin your order.</p>
           <button type="button" id="emptyCartBrowseBtn" class="btn-gold-outline mt-6 px-6 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase cursor-pointer">
             Explore Collection
           </button>

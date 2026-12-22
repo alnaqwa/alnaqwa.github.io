@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#070708" />
   <meta
     name="description"
-    content="Al Naqwa Fragrances (النقوة) — 25% Concentrated Extrait de Parfum & Pure Non-Greasy Attar Oils handcrafted in Bangladesh. The Purest. The Finest."
+    content="Al Naqwa Fragrances (النقوة) — 25%± Concentrated Extrait de Parfum & Pure Non-Greasy Attar Oils handcrafted in Bangladesh. The Purest. The Finest."
   />
   <meta property="og:title" content="Al Naqwa Fragrances — The Purest. The Finest." />
   <meta
     property="og:description"
-    content="25% Concentrated Extrait de Parfum & Pure Attar Oils matured for 14 days for lasting longevity in Bangladesh's climate."
+    content="25%± Concentrated Extrait de Parfum & Pure Attar Oils matured for 14 days for lasting longevity in Bangladesh's climate."
   />
   <meta property="og:image" content="./logo.png" />
   <meta property="og:type" content="website" />
@@ -53,7 +53,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body class="relative bg-obsidian text-ivory selection:bg-gold/30 selection:text-goldLight">
 
@@ -240,7 +240,7 @@
           data-edit-tab="brand"
           class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.9rem] font-medium tracking-[0.13em] sm:tracking-[0.15em] uppercase text-ivory leading-[1.18] max-w-3xl px-2"
         >
-          25% CONCENTRATED EXTRAIT DE PARFUM
+          25%&plusmn; CONCENTRATED EXTRAIT DE PARFUM
         </h1>
 
         <div class="gold-divider-short w-36 sm:w-48 my-5"></div>
@@ -360,12 +360,12 @@
           <!-- Column 1 -->
           <article class="atelier-card rounded-2xl p-8 sm:p-9 lg:p-10 flex flex-col reveal" data-edit-target="setCraftCard1Value" data-edit-tab="content">
             <div class="flex items-center justify-between mb-8">
-              <span id="craftCard1ValueDisplay" class="font-display text-3xl lg:text-4xl text-gold-foil font-medium tracking-wider">25%</span>
+              <span id="craftCard1ValueDisplay" class="font-display text-3xl lg:text-4xl text-gold-foil font-medium tracking-wider">25%&plusmn;</span>
               <span class="text-[10px] tracking-[0.28em] uppercase text-sand/70">01</span>
             </div>
             <div class="gold-divider-short w-14 mb-6"></div>
             <h3 id="craftCard1TitleDisplay" class="font-display text-lg sm:text-xl tracking-[0.08em] text-ivory uppercase mb-4 leading-snug">
-              25% Pure Extrait Sprays
+              25%&plusmn; Pure Extrait Sprays
             </h3>
             <p id="craftCard1DescDisplay" class="text-sm text-sand leading-[1.8] font-light">
               Far beyond mass-market 10%&ndash;15% watered-down sprays; built to project effortlessly and linger on fabric for 24+ hours.
@@ -428,7 +428,7 @@
               <div>
                 <div class="flex items-center justify-between text-xs mb-2 gap-3">
                   <span id="benchmarkBrandLabelDisplay" class="text-goldLight tracking-wider uppercase font-medium">Al Naqwa Concentrated Extrait</span>
-                  <span id="benchmarkBrandTextDisplay" class="text-goldLight font-semibold tabular-nums shrink-0">25% Oil</span>
+                  <span id="benchmarkBrandTextDisplay" class="text-goldLight font-semibold tabular-nums shrink-0">25%&plusmn; Oil</span>
                 </div>
                 <div class="h-2 rounded-full bg-ivory/10 overflow-hidden">
                   <div id="benchmarkBrandBar" class="h-full rounded-full bg-gradient-to-r from-[#9D7A22] via-gold to-goldLight shadow-[0_0_16px_rgba(212,175,55,0.45)] transition-all duration-500" style="width: 63%"></div>
@@ -458,26 +458,27 @@
         <div class="absolute inset-3 sm:inset-4 rounded-2xl border border-gold/15 pointer-events-none" aria-hidden="true"></div>
 
         <div class="relative z-10 max-w-2xl mx-auto">
-          <p id="priveLabelDisplay" class="text-[10px] sm:text-[11px] tracking-[0.36em] uppercase text-goldLight/90 mb-4">
-            The Al Naqwa Priv&eacute; Circle
+          <p id="priveLabelDisplay" class="text-[10px] sm:text-[11px] tracking-[0.3em] sm:tracking-[0.34em] uppercase text-goldLight/90 mb-4">
+            The Al Naqwa Priv&eacute; Circle &bull; Pioneer Customers Only
           </p>
 
           <h2 id="priveTitleDisplay" class="font-display text-2xl sm:text-4xl lg:text-[2.65rem] tracking-[0.09em] uppercase text-gold-foil font-medium leading-[1.22] mb-5">
-            Buy 4, Receive Your 5th Fragrance Free &mdash; For Life
+            Buy 5, Receive Your 6th Fragrance Free &mdash; For Life
           </h2>
 
           <p id="priveDescDisplay" class="text-sm sm:text-base text-sand leading-[1.8] font-light mb-9">
-            Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Priv&eacute; Circle record. Collect four, and your fifth bottle is our gift to you.
+            Exclusively for our pioneer customers. Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Priv&eacute; Circle record. Complete five purchases, and your sixth bottle is our gift to you.
           </p>
 
-          <!-- Minimalist 5-Seal Loyalty Emblem -->
-          <div class="flex items-center justify-center gap-2 sm:gap-4 mb-10" aria-label="Buy 4 get 5th free visual">
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">I</div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">II</div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">III</div>
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">IV</div>
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-gold bg-gold/15 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.2)]">
-              <span class="font-display text-xs text-goldLight font-semibold leading-none">V</span>
+          <!-- Minimalist 6-Seal Loyalty Emblem (Buy 5, Get 6th Free) -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5 mb-10" aria-label="Buy 5 get 6th free visual">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">I</div>
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">II</div>
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">III</div>
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">IV</div>
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">V</div>
+            <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full border border-gold bg-gold/15 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.2)]">
+              <span class="font-display text-xs text-goldLight font-semibold leading-none">VI</span>
               <span class="text-[8px] tracking-[0.14em] uppercase text-goldLight mt-0.5">Free</span>
             </div>
           </div>
@@ -512,7 +513,7 @@
       </p>
 
       <p id="footerTaglineDisplay" data-edit-target="setFooterTagline" data-edit-tab="content" class="px-3 py-1 text-xs text-sand/80 mt-3 font-light tracking-wide">
-        Dhaka, Bangladesh &bull; Cash on Delivery Nationwide &bull; 25% Extrait &amp; Pure Attars
+        Dhaka, Bangladesh &bull; Cash on Delivery Nationwide &bull; 25%&plusmn; Extrait &amp; Pure Attars
       </p>
 
       <!-- Social Links ("al naqwa") -->
@@ -812,9 +813,9 @@
 
           <div>
             <label for="prodConcentration" class="block text-[11px] text-sand mb-1.5">Concentration Badge *</label>
-            <input id="prodConcentration" type="text" class="luxury-input" placeholder="e.g., 25% Extrait" value="25% Extrait" />
+            <input id="prodConcentration" type="text" class="luxury-input" placeholder="e.g., 25%± Extrait" value="25%± Extrait" />
             <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="25% Extrait">25% Extrait</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="25%± Extrait">25%&plusmn; Extrait</button>
               <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="30% Extrait">30% Extrait</button>
               <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="35% Extrait">35% Extrait</button>
               <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="Pure Attar Oil">Pure Attar Oil</button>
@@ -1005,7 +1006,7 @@
               <p class="text-[11px] font-medium text-goldLight/90 uppercase tracking-wider">Box 1 &mdash; Concentration</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label for="setCraftCard1Value" class="block text-[10px] text-sand mb-1">Big Badge (e.g., 25%)</label>
+                  <label for="setCraftCard1Value" class="block text-[10px] text-sand mb-1">Big Badge (e.g., 25%&plusmn;)</label>
                   <input id="setCraftCard1Value" type="text" class="luxury-input text-xs" />
                 </div>
                 <div class="sm:col-span-2">
@@ -1301,6 +1302,6 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md" aria-live="polite"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
