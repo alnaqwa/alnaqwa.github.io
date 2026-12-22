@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070708" />
+  <meta
+    name="description"
+    content="Al Naqwa Fragrances (النقوة) — 35%–40% Ultra-Concentrated Extrait de Parfum & Pure Non-Greasy Attar Oils handcrafted in Bangladesh. The Purest. The Finest."
+  />
+  <meta property="og:title" content="Al Naqwa Fragrances — The Purest. The Finest." />
+  <meta
+    property="og:description"
+    content="35%–40% Ultra-Concentrated Extrait de Parfum & Pure Attar Oils matured for 14 days for 16+ hour longevity in Bangladesh's climate."
+  />
+  <meta property="og:image" content="./logo.png" />
+  <meta property="og:type" content="website" />
+
+  <title>Al Naqwa Fragrances — • The Purest • The Finest •</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Amiri (Arabic), Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070708',
+            espresso: '#14100D',
+            emerald: '#0D1D17',
+            gold: '#D4AF37',
+            goldLight: '#E6C87A',
+            ivory: '#F4EFE6',
+            sand: '#A89F91',
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            arabic: ['Amiri', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="relative bg-obsidian text-ivory selection:bg-gold/30 selection:text-goldLight">
+
+  <!-- ==================== 1. MINIMALIST CINEMATIC PRELOADER (1.2s) ==================== -->
+  <div id="preloader" aria-hidden="true">
+    <div class="preloader-logo-wrap flex flex-col items-center px-8">
+      <div class="relative">
+        <div class="hero-logo-halo absolute -inset-8 rounded-full"></div>
+        <img
+          src="./logo.png"
+          alt="Al Naqwa Fragrances"
+          data-brand-logo="full"
+          class="relative w-44 sm:w-56 md:w-64 h-auto object-contain logo-blend"
+        />
+      </div>
+      <div class="mt-8 w-36 h-px bg-gold/20 overflow-hidden rounded-full">
+        <div class="preloader-bar h-full w-full bg-gradient-to-r from-transparent via-goldLight to-gold"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STICKY GLASSMORPHIC NAVBAR ==================== -->
+  <header id="siteHeader" class="fixed top-0 left-0 right-0 z-40 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Brand Logo Mark -->
+        <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 group shrink-0 min-w-0">
+          <img
+            src="./logo-crest.png"
+            alt="Al Naqwa Crest"
+            data-brand-logo="crest"
+            class="h-9 sm:h-11 w-auto object-contain logo-blend transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          <div class="flex flex-col leading-none">
+            <span class="font-display text-sm sm:text-base md:text-lg tracking-[0.22em] font-semibold text-gold-foil uppercase whitespace-nowrap">
+              AL NAQWA
+            </span>
+            <span class="flex items-center gap-1.5 mt-1 text-[9px] sm:text-[10px] tracking-[0.32em] text-sand uppercase whitespace-nowrap">
+              <span>Fragrances</span>
+              <span class="text-gold/60">&bull;</span>
+              <span class="font-arabic tracking-normal text-[11px] sm:text-xs text-goldLight/85" lang="ar" dir="rtl">النقوة</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop / Tablet Navigation Links -->
+        <nav class="hidden md:flex items-center gap-5 lg:gap-9 text-[10px] lg:text-[11px] tracking-[0.18em] lg:tracking-[0.24em] uppercase text-sand font-medium shrink-0">
+          <a href="#collection" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Collection</a>
+          <a href="#craft" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Our Craft</a>
+          <a href="#prive" class="nav-link whitespace-nowrap hover:text-goldLight transition-colors">Priv&eacute; Circle</a>
+        </nav>
+
+        <!-- Right Utility Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <!-- Subtle Owner Studio Lock / Edit Button -->
+          <button
+            id="ownerToggleBtn"
+            type="button"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full border border-gold/25 bg-espresso/60 text-sand hover:border-gold/60 hover:text-goldLight transition-all cursor-pointer text-[10px] sm:text-[11px] tracking-[0.16em] uppercase"
+            aria-label="Open Owner Studio"
+            title="Owner Studio"
+          >
+            <svg id="ownerLockIcon" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            <span id="ownerToggleLabel" class="hidden sm:inline whitespace-nowrap">Studio</span>
+          </button>
+
+          <!-- Minimal Cart Button -->
+          <button
+            id="openCartBtn"
+            type="button"
+            class="relative flex items-center justify-center w-10 h-10 rounded-full border border-gold/28 bg-emerald/35 text-ivory hover:border-goldLight/75 hover:text-goldLight transition-all cursor-pointer"
+            aria-label="Open shopping bag"
+          >
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+            </svg>
+            <span
+              id="cartBadge"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-obsidian text-[10px] font-bold flex items-center justify-center shadow"
+            >0</span>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-gold/22 text-ivory/85 hover:text-goldLight hover:border-gold/50 transition-colors cursor-pointer"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileNav" class="hidden md:hidden border-t border-gold/15 bg-obsidian/96 backdrop-blur-xl">
+      <nav class="px-5 py-4 flex flex-col gap-3 text-xs tracking-[0.24em] uppercase text-sand">
+        <a href="#collection" class="py-2 border-b border-gold/10 hover:text-goldLight transition-colors">Collection</a>
+        <a href="#craft" class="py-2 border-b border-gold/10 hover:text-goldLight transition-colors">Our Craft</a>
+        <a href="#prive" class="py-2 hover:text-goldLight transition-colors">Priv&eacute; Circle</a>
+      </nav>
+    </div>
+
+    <!-- Owner Studio Active Command Strip -->
+    <div id="ownerToolbar" class="hidden border-t border-gold/25 bg-gradient-to-r from-espresso via-emerald/80 to-espresso">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.14em] uppercase text-goldLight shrink-0">
+          <svg class="w-3.5 h-3.5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span class="font-semibold hidden sm:inline">Owner Studio</span>
+          <span class="font-semibold sm:hidden">Studio</span>
+          <span class="hidden lg:inline text-sand normal-case tracking-normal">&mdash; Changes auto-save on this device</span>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            id="toolbarAddProductBtn"
+            class="btn-gold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-[11px] font-semibold tracking-[0.1em] sm:tracking-[0.14em] uppercase cursor-pointer whitespace-nowrap"
+          >
+            <span class="hidden sm:inline">+ Add Fragrance</span>
+            <span class="sm:hidden">+ Add</span>
+          </button>
+          <button
+            type="button"
+            id="toolbarSettingsBtn"
+            class="btn-gold-outline px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-[11px] font-medium tracking-[0.1em] sm:tracking-[0.12em] uppercase cursor-pointer whitespace-nowrap"
+          >
+            <span class="hidden sm:inline">Settings &amp; Backup</span>
+            <span class="sm:hidden">Settings</span>
+          </button>
+          <button
+            type="button"
+            id="toolbarLockBtn"
+            class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-gold/20 text-[10px] sm:text-[11px] text-sand hover:text-ivory hover:border-gold/45 uppercase tracking-[0.1em] sm:tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Lock
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ==================== 3. CINEMATIC HERO CENTERPIECE ==================== -->
+    <section id="hero" class="relative min-h-[100svh] flex flex-col items-center justify-center hero-atmosphere pt-20 pb-10 sm:pt-24 sm:pb-12 px-5 overflow-hidden">
+      <!-- Subtle Floating Golden Dust Motes -->
+      <canvas id="emberCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+      <!-- Architectural Hairline Gold Frame Corners -->
+      <div class="absolute inset-4 sm:inset-7 lg:inset-9 pointer-events-none" aria-hidden="true">
+        <div class="absolute top-0 left-0 w-9 h-9 border-t border-l border-gold/25"></div>
+        <div class="absolute top-0 right-0 w-9 h-9 border-t border-r border-gold/25"></div>
+        <div class="absolute bottom-0 left-0 w-9 h-9 border-b border-l border-gold/25"></div>
+        <div class="absolute bottom-0 right-0 w-9 h-9 border-b border-r border-gold/25"></div>
+      </div>
+
+      <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+        <!-- Hero Centerpiece Brand Logo with Warm Golden Ambient Halo -->
+        <div class="relative mb-4 sm:mb-6">
+          <div class="hero-logo-halo absolute -inset-x-10 -inset-y-5 sm:-inset-x-14 sm:-inset-y-7 rounded-full" aria-hidden="true"></div>
+          <img
+            src="./logo.png"
+            alt="Al Naqwa Fragrances — The Purest, The Finest"
+            data-brand-logo="full"
+            class="relative w-44 sm:w-52 md:w-60 lg:w-64 h-auto object-contain logo-blend"
+          />
+        </div>
+
+        <p class="flex items-center justify-center gap-3 text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-goldLight/85 mb-3.5 sm:mb-4">
+          <span>Dhaka, Bangladesh</span>
+          <span class="w-1 h-1 rounded-full bg-gold/60"></span>
+          <span>Haute Parfumerie</span>
+        </p>
+
+        <h1
+          id="heroHeadlineDisplay"
+          class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.9rem] font-medium tracking-[0.13em] sm:tracking-[0.15em] uppercase text-ivory leading-[1.18] max-w-3xl"
+        >
+          35%&ndash;40% ULTRA-CONCENTRATED EXTRAIT DE PARFUM
+        </h1>
+
+        <div class="gold-divider-short w-36 sm:w-48 my-5"></div>
+
+        <p
+          id="heroSubheadlineDisplay"
+          class="text-sm sm:text-[0.96rem] text-sand max-w-2xl leading-[1.75] font-light mb-7 sm:mb-8 px-1"
+        >
+          Hand-blended with top-tier oils and matured for 14 days for 16+ hour longevity and unmistakable projection in Bangladesh&rsquo;s climate. Zero fillers. Zero shortcuts.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-5 w-full sm:w-auto max-w-sm sm:max-w-none">
+          <a
+            href="#collection"
+            class="btn-gold w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.22em] uppercase text-center"
+          >
+            Explore Collection
+          </a>
+          <a
+            href="#craft"
+            class="btn-gold-outline w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-[11px] sm:text-xs font-medium tracking-[0.22em] uppercase text-center"
+          >
+            The Craft of Purity
+          </a>
+        </div>
+      </div>
+
+      <!-- Subtle Scroll Cue -->
+      <a
+        href="#collection"
+        class="relative z-10 mt-7 sm:mt-8 flex flex-col items-center gap-1.5 text-sand/60 hover:text-goldLight transition-colors"
+        aria-label="Scroll to Signature Collection"
+      >
+        <span class="text-[9px] tracking-[0.34em] uppercase">Discover</span>
+        <span class="w-px h-6 bg-gradient-to-b from-gold/55 to-transparent"></span>
+      </a>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <!-- ==================== 4. SIGNATURE COLLECTION (BLANK BY DEFAULT) ==================== -->
+    <section id="collection" class="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-10 max-w-7xl mx-auto">
+      <div class="text-center mb-12 sm:mb-14 reveal">
+        <p class="text-[11px] tracking-[0.36em] uppercase text-gold/90 mb-3">The Boutique</p>
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl tracking-[0.12em] uppercase text-ivory font-medium">
+          Signature Collection
+        </h2>
+        <p id="collectionSubtitle" class="font-editorial italic text-lg sm:text-xl text-sand mt-3">
+          Small-batch creations crafted for distinction &amp; enduring sillage.
+        </p>
+        <div class="gold-divider-short w-28 mx-auto mt-6"></div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex items-center justify-start sm:justify-center gap-2.5 overflow-x-auto no-scrollbar pb-2 mb-10 sm:mb-12 reveal" id="categoryTabs" role="tablist" aria-label="Fragrance categories">
+        <button type="button" data-cat="All" role="tab" aria-selected="true" class="cat-tab active px-5 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium cursor-pointer">
+          All
+        </button>
+        <button type="button" data-cat="Ultra Extrait Spray" role="tab" aria-selected="false" class="cat-tab px-5 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium cursor-pointer">
+          Ultra Extrait Sprays
+        </button>
+        <button type="button" data-cat="Pure Attar" role="tab" aria-selected="false" class="cat-tab px-5 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium cursor-pointer">
+          Pure Attars
+        </button>
+        <button type="button" data-cat="Luxury Combo" role="tab" aria-selected="false" class="cat-tab px-5 py-2.5 rounded-full text-[11px] tracking-[0.18em] uppercase font-medium cursor-pointer">
+          Luxury Combos
+        </button>
+      </div>
+
+      <!-- Owner Action Row (Shown Only When Owner Studio Unlocked & Catalog Non-Empty) -->
+      <div id="catalogOwnerMeta" class="hidden mb-8 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-gold/20 bg-espresso/55">
+        <p id="catalogCountText" class="text-xs text-sand tracking-wide"></p>
+        <button
+          type="button"
+          id="inlineAddProductBtn"
+          class="btn-gold px-4 py-2 rounded-lg text-[11px] font-semibold tracking-[0.16em] uppercase cursor-pointer"
+        >
+          + Add Fragrance
+        </button>
+      </div>
+
+      <!-- Dynamic Product Grid / Blank Empty State -->
+      <div id="productGridContainer"></div>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <!-- ==================== 5. THE CRAFT OF PURITY (WATERMARKED 3-COL EDITORIAL) ==================== -->
+    <section
+      id="craft"
+      class="relative py-20 sm:py-28 lg:py-32 px-4 sm:px-6 lg:px-10 overflow-hidden bg-gradient-to-b from-obsidian via-emerald/20 to-obsidian"
+    >
+      <!-- Faint Oversized Calligraphy Watermark (5% opacity) -->
+      <img
+        src="./logo-crest.png"
+        alt=""
+        aria-hidden="true"
+        data-brand-logo="crest"
+        class="watermark-crest w-[380px] sm:w-[560px] lg:w-[760px] h-auto left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+      />
+
+      <div class="relative z-10 max-w-7xl mx-auto">
+        <div class="text-center mb-14 sm:mb-20 reveal">
+          <p class="text-[11px] tracking-[0.36em] uppercase text-gold/90 mb-3">Our Craft &amp; Concentration</p>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl tracking-[0.12em] uppercase text-ivory font-medium">
+            The Craft of Purity
+          </h2>
+          <p class="text-sm sm:text-base text-sand max-w-xl mx-auto mt-4 font-light leading-relaxed">
+            Engineered without shortcuts for humid summers, evening gatherings, and enduring skin presence.
+          </p>
+          <div class="gold-divider-short w-28 mx-auto mt-6"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Column 1 -->
+          <article class="atelier-card rounded-2xl p-8 sm:p-9 lg:p-10 flex flex-col reveal">
+            <div class="flex items-center justify-between mb-8">
+              <span class="font-display text-3xl lg:text-4xl text-gold-foil font-medium tracking-wider">35%&ndash;40%</span>
+              <span class="text-[10px] tracking-[0.28em] uppercase text-sand/70">01</span>
+            </div>
+            <div class="gold-divider-short w-14 mb-6"></div>
+            <h3 class="font-display text-lg sm:text-xl tracking-[0.08em] text-ivory uppercase mb-4 leading-snug">
+              35%&ndash;40% Pure Extrait Sprays
+            </h3>
+            <p class="text-sm text-sand leading-[1.8] font-light">
+              Far beyond mass-market 10%&ndash;15% watered-down sprays; built to project effortlessly and linger on fabric for 24+ hours.
+            </p>
+          </article>
+
+          <!-- Column 2 -->
+          <article class="atelier-card rounded-2xl p-8 sm:p-9 lg:p-10 flex flex-col reveal reveal-delay-1">
+            <div class="flex items-center justify-between mb-8">
+              <span class="font-display text-3xl lg:text-4xl text-gold-foil font-medium tracking-wider">IPM</span>
+              <span class="text-[10px] tracking-[0.28em] uppercase text-sand/70">02</span>
+            </div>
+            <div class="gold-divider-short w-14 mb-6"></div>
+            <h3 class="font-display text-lg sm:text-xl tracking-[0.08em] text-ivory uppercase mb-4 leading-snug">
+              Pure &amp; Non-Greasy Attar Oils
+            </h3>
+            <p class="text-sm text-sand leading-[1.8] font-light">
+              High-grade oils blended with cosmetic IPM for a silky, zero-stain roll-on finish.
+            </p>
+          </article>
+
+          <!-- Column 3 -->
+          <article class="atelier-card rounded-2xl p-8 sm:p-9 lg:p-10 flex flex-col reveal reveal-delay-2">
+            <div class="flex items-center justify-between mb-8">
+              <span class="font-display text-3xl lg:text-4xl text-gold-foil font-medium tracking-wider">14 Days</span>
+              <span class="text-[10px] tracking-[0.28em] uppercase text-sand/70">03</span>
+            </div>
+            <div class="gold-divider-short w-14 mb-6"></div>
+            <h3 class="font-display text-lg sm:text-xl tracking-[0.08em] text-ivory uppercase mb-4 leading-snug">
+              14-Day Small-Batch Maceration
+            </h3>
+            <p class="text-sm text-sand leading-[1.8] font-light">
+              Every batch rests in darkness so notes fuse into a smooth, seamless trail.
+            </p>
+          </article>
+        </div>
+
+        <!-- Editorial Concentration Comparison Band -->
+        <div class="mt-10 lg:mt-12 atelier-card rounded-2xl p-6 sm:p-8 lg:p-10 reveal">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-4">
+              <p class="text-[10px] tracking-[0.32em] uppercase text-gold/85 mb-2">Concentration Benchmark</p>
+              <h3 class="font-display text-xl sm:text-2xl tracking-[0.08em] uppercase text-ivory">
+                Why Oil Ratio Matters
+              </h3>
+              <p class="text-xs sm:text-sm text-sand mt-2 font-light leading-relaxed">
+                Pure perfume oil density defines sillage, longevity, and depth in tropical warmth.
+              </p>
+            </div>
+            <div class="lg:col-span-8 space-y-5">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="text-sand tracking-wider uppercase">Standard Market Spray (EDT / EDP)</span>
+                  <span class="text-sand tabular-nums">10% &ndash; 15% Oil</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden">
+                  <div class="h-full w-[30%] rounded-full bg-sand/45"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="text-goldLight tracking-wider uppercase font-medium">Al Naqwa Ultra-Concentrated Extrait</span>
+                  <span class="text-goldLight font-semibold tabular-nums">35% &ndash; 40% Oil</span>
+                </div>
+                <div class="h-2 rounded-full bg-ivory/10 overflow-hidden">
+                  <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-[#9D7A22] via-gold to-goldLight shadow-[0_0_16px_rgba(212,175,55,0.45)]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="gold-divider"></div>
+
+    <!-- ==================== 6. THE AL NAQWA PRIVÉ CIRCLE (LOYALTY CLUB) ==================== -->
+    <section id="prive" class="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-10 max-w-6xl mx-auto">
+      <div class="relative overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-br from-emerald/60 via-obsidian to-espresso/90 p-8 sm:p-14 lg:p-16 text-center reveal">
+        <!-- Faint Oversized Calligraphy Watermark (4.5% opacity) -->
+        <img
+          src="./logo-crest.png"
+          alt=""
+          aria-hidden="true"
+          data-brand-logo="crest"
+          class="watermark-crest-subtle w-[320px] sm:w-[460px] lg:w-[600px] h-auto left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        />
+
+        <!-- Hairline Inner Frame -->
+        <div class="absolute inset-3 sm:inset-4 rounded-2xl border border-gold/15 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <p class="text-[10px] sm:text-[11px] tracking-[0.36em] uppercase text-goldLight/90 mb-4">
+            The Al Naqwa Priv&eacute; Circle
+          </p>
+
+          <h2 class="font-display text-2xl sm:text-4xl lg:text-[2.65rem] tracking-[0.09em] uppercase text-gold-foil font-medium leading-[1.22] mb-5">
+            Buy 4, Receive Your 5th Fragrance Free &mdash; For Life
+          </h2>
+
+          <p class="text-sm sm:text-base text-sand leading-[1.8] font-light mb-9">
+            Every qualifying purchase of our 6ml+ pure attars and 30ml+ ultra-concentrated extrait sprays counts toward your lifetime Priv&eacute; Circle record. Collect four, and your fifth bottle is our gift to you.
+          </p>
+
+          <!-- Minimalist 5-Seal Loyalty Emblem -->
+          <div class="flex items-center justify-center gap-2 sm:gap-4 mb-10" aria-label="Buy 4 get 5th free visual">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">I</div>
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">II</div>
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">III</div>
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-gold/30 bg-obsidian/70 flex items-center justify-center font-display text-xs text-sand">IV</div>
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-gold bg-gold/15 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(212,175,55,0.2)]">
+              <span class="font-display text-xs text-goldLight font-semibold leading-none">V</span>
+              <span class="text-[8px] tracking-[0.14em] uppercase text-goldLight mt-0.5">Free</span>
+            </div>
+          </div>
+
+          <a
+            href="#collection"
+            class="btn-gold-outline inline-block px-8 py-3.5 rounded-full text-[11px] font-medium tracking-[0.22em] uppercase"
+          >
+            Begin Your Collection
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. CENTERED LUXURY FOOTER ==================== -->
+  <footer class="relative z-10 border-t border-gold/18 bg-obsidian pt-16 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-10">
+    <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
+      <!-- Centered Logo Crest -->
+      <a href="#hero" class="mb-5 group">
+        <img
+          src="./logo.png"
+          alt="Al Naqwa Fragrances"
+          data-brand-logo="full"
+          class="w-36 sm:w-44 h-auto object-contain logo-blend opacity-95 group-hover:opacity-100 transition-opacity"
+        />
+      </a>
+
+      <p id="footerMottoDisplay" class="font-display text-[11px] sm:text-xs tracking-[0.34em] uppercase text-goldLight/90">
+        &bull; THE PUREST &bull; THE FINEST &bull;
+      </p>
+
+      <p class="text-xs text-sand/80 mt-4 font-light tracking-wide">
+        Dhaka, Bangladesh &bull; Cash on Delivery Nationwide &bull; 35%&ndash;40% Extrait &amp; Pure Attars
+      </p>
+
+      <!-- Social Links ("al naqwa") -->
+      <div class="flex flex-wrap items-center justify-center gap-3.5 mt-8">
+        <a
+          id="footerFbLink"
+          href="https://www.facebook.com/search/top?q=al%20naqwa"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-gold-outline flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs tracking-[0.14em]"
+        >
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+          </svg>
+          <span id="footerFbHandle">al naqwa</span>
+        </a>
+
+        <a
+          id="footerIgLink"
+          href="https://www.instagram.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-gold-outline flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs tracking-[0.14em]"
+        >
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+          </svg>
+          <span id="footerIgHandle">al naqwa</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="gold-divider max-w-6xl mx-auto my-10"></div>
+
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-sand/55">
+      <p>&copy; <span id="yearSpan"></span> Al Naqwa Fragrances. All rights reserved.</p>
+      <button
+        type="button"
+        id="footerOwnerBtn"
+        class="flex items-center gap-1.5 text-sand/55 hover:text-goldLight transition-colors cursor-pointer tracking-[0.14em] uppercase"
+      >
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        <span>Owner Studio</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== 8. SLIDE-OUT CART & BANGLADESH COD DRAWER ==================== -->
+  <div id="cartOverlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md glass-drawer border-l border-gold/25 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Shopping bag and COD checkout"
+  >
+    <!-- Header -->
+    <div class="px-5 py-4 border-b border-gold/18 flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="font-display text-xl tracking-[0.12em] uppercase text-goldLight">Your Selection</h3>
+        <p class="text-[10px] tracking-[0.26em] uppercase text-sand mt-0.5">Cash on Delivery &bull; Bangladesh</p>
+      </div>
+      <button
+        type="button"
+        id="closeCartBtn"
+        class="w-9 h-9 rounded-full border border-gold/25 flex items-center justify-center text-sand hover:text-goldLight hover:border-gold/60 transition-colors cursor-pointer"
+        aria-label="Close bag"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+      <!-- Items Container -->
+      <div id="cartItemsContainer" class="space-y-3.5"></div>
+
+      <!-- Delivery Zone & Checkout Form (Hidden when cart empty) -->
+      <div id="cartCheckoutSection" class="hidden space-y-5 pt-2 border-t border-gold/15">
+        <!-- Delivery Zone Selector -->
+        <div>
+          <p class="text-[11px] tracking-[0.22em] uppercase text-goldLight mb-3">Delivery Zone</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="zoneInsideBtn"
+              data-zone="inside"
+              class="zone-option active rounded-xl p-3 text-left cursor-pointer"
+            >
+              <span class="block text-xs font-medium text-ivory">Inside Dhaka</span>
+              <span id="zoneInsideFeeLabel" class="block text-[11px] text-goldLight mt-0.5 tabular-nums">&#2547;60</span>
+            </button>
+            <button
+              type="button"
+              id="zoneOutsideBtn"
+              data-zone="outside"
+              class="zone-option rounded-xl p-3 text-left cursor-pointer"
+            >
+              <span class="block text-xs font-medium text-ivory">Outside Dhaka</span>
+              <span id="zoneOutsideFeeLabel" class="block text-[11px] text-goldLight mt-0.5 tabular-nums">&#2547;120</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Totals Summary -->
+        <div class="rounded-xl border border-gold/18 bg-obsidian/55 p-4 space-y-2 text-sm">
+          <div class="flex items-center justify-between text-sand">
+            <span>Subtotal</span>
+            <span id="cartSubtotalText" class="text-ivory tabular-nums">&#2547;0</span>
+          </div>
+          <div class="flex items-center justify-between text-sand">
+            <span id="cartDeliveryLabel">Delivery (Inside Dhaka)</span>
+            <span id="cartDeliveryText" class="text-ivory tabular-nums">&#2547;60</span>
+          </div>
+          <div class="gold-divider my-2"></div>
+          <div class="flex items-center justify-between text-base font-semibold">
+            <span class="font-display tracking-[0.1em] uppercase text-goldLight">Grand Total</span>
+            <span id="cartGrandTotalText" class="text-goldLight tabular-nums">&#2547;0</span>
+          </div>
+        </div>
+
+        <!-- COD Customer Details Form -->
+        <form id="codForm" class="space-y-3.5" novalidate>
+          <p class="text-[11px] tracking-[0.22em] uppercase text-goldLight">Cash on Delivery Details</p>
+
+          <div>
+            <label for="codName" class="block text-[11px] text-sand mb-1.5">Full Name *</label>
+            <input id="codName" type="text" class="luxury-input" placeholder="e.g., Tanvir Ahmed" autocomplete="name" required />
+            <p id="codNameError" class="hidden text-[11px] text-red-400 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="codPhone" class="block text-[11px] text-sand mb-1.5">Mobile Number (11 digits) *</label>
+            <input id="codPhone" type="tel" inputmode="numeric" maxlength="11" class="luxury-input tabular-nums" placeholder="01XXXXXXXXX" autocomplete="tel" required />
+            <p id="codPhoneError" class="hidden text-[11px] text-red-400 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="codAddress" class="block text-[11px] text-sand mb-1.5">Full Delivery Address *</label>
+            <textarea id="codAddress" rows="2" class="luxury-input resize-none" placeholder="House, Road, Area, Thana, District" autocomplete="street-address" required></textarea>
+            <p id="codAddressError" class="hidden text-[11px] text-red-400 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="codNote" class="block text-[11px] text-sand mb-1.5">Order Note <span class="text-sand/55">(optional)</span></label>
+            <input id="codNote" type="text" class="luxury-input" placeholder="Gift wrap, preferred delivery time..." />
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sticky Drawer Footer Actions -->
+    <div id="cartFooterActions" class="hidden px-5 py-4 border-t border-gold/18 bg-obsidian/90 space-y-2.5 shrink-0">
+      <button
+        type="button"
+        id="whatsappCheckoutBtn"
+        class="btn-gold w-full py-3.5 rounded-xl text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0012.05 0C5.49 0 .15 5.34.15 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.88 11.88 0 005.72 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.44-8.42zM12.06 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.98 1-3.66-.23-.38a9.86 9.86 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.45-4.44 9.89-9.9 9.89zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z" />
+        </svg>
+        <span>Confirm COD Order via WhatsApp</span>
+      </button>
+
+      <button
+        type="button"
+        id="messengerCheckoutBtn"
+        class="btn-gold-outline w-full py-3 rounded-xl text-[11px] font-medium tracking-[0.14em] uppercase flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.14 2 11.24c0 2.9 1.44 5.49 3.69 7.19V22l3.37-1.85c.9.25 1.86.38 2.94.38 5.52 0 10-4.14 10-9.24S17.52 2 12 2zm1.07 12.44l-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z" />
+        </svg>
+        <span>Copy Order &amp; Open Messenger</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 9. MODALS ==================== -->
+
+  <!-- A. Owner Studio PIN Unlock Modal -->
+  <div id="pinModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-panel w-full max-w-xs sm:max-w-sm rounded-3xl glass-drawer border border-gold/30 p-6 sm:p-7 text-center shadow-2xl">
+      <div class="flex justify-end -mt-1 -mr-1">
+        <button type="button" data-close-modal="pinModal" class="w-8 h-8 rounded-full border border-gold/20 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close PIN modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <img src="./logo-crest.png" alt="Al Naqwa" data-brand-logo="crest" class="w-16 h-auto mx-auto mb-3 logo-blend" />
+      <h3 id="pinModalTitle" class="font-display text-lg tracking-[0.16em] uppercase text-goldLight">Owner Studio</h3>
+      <p class="text-xs text-sand mt-1">Enter your PIN to customize the boutique</p>
+
+      <!-- Hidden/accessible PIN dots display -->
+      <div id="pinDots" class="flex items-center justify-center gap-3.5 my-6" aria-live="polite"></div>
+      <p id="pinErrorText" class="text-[11px] text-red-400 h-4 mb-3"></p>
+
+      <!-- Tablet-friendly numeric keypad -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="1">1</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="2">2</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="3">3</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="4">4</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="5">5</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="6">6</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="7">7</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="8">8</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="9">9</button>
+        <button type="button" class="pin-key h-12 rounded-xl text-[11px] tracking-[0.14em] uppercase text-sand cursor-pointer" data-pin-action="clear">Clear</button>
+        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="0">0</button>
+        <button type="button" class="pin-key h-12 rounded-xl flex items-center justify-center text-sand cursor-pointer" data-pin-action="back" aria-label="Backspace">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" /></svg>
+        </button>
+      </div>
+      <p class="text-[10px] text-sand/55 mt-4">Default PIN: <span class="text-sand/80 font-mono">1234</span> (changeable in Settings)</p>
+    </div>
+  </div>
+
+  <!-- B. Add / Edit Product Modal -->
+  <div id="productModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/82 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] rounded-3xl glass-drawer border border-gold/30 flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-gold/18 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="productModalTitle" class="font-display text-lg sm:text-xl tracking-[0.12em] uppercase text-goldLight">Add Fragrance</h3>
+          <p class="text-[11px] text-sand mt-0.5">Upload from tablet gallery or enter an image link</p>
+        </div>
+        <button type="button" data-close-modal="productModal" class="w-9 h-9 rounded-full border border-gold/25 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close product modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="productForm" class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5" novalidate>
+        <input type="hidden" id="prodId" />
+
+        <!-- Photo Upload / Preview Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div class="sm:col-span-5">
+            <div id="prodImagePreview" class="velvet-surface aspect-[4/5] rounded-2xl border border-gold/25 overflow-hidden flex items-center justify-center relative">
+              <img src="./logo.png" alt="Preview" data-brand-logo="full" class="w-28 h-auto object-contain opacity-80 logo-blend" />
+            </div>
+          </div>
+          <div class="sm:col-span-7 space-y-3">
+            <p class="text-[11px] tracking-[0.2em] uppercase text-goldLight">Product Photograph</p>
+            <label
+              for="prodImageFile"
+              class="btn-gold-outline w-full py-3 px-4 rounded-xl text-xs font-medium tracking-[0.12em] uppercase flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              <span>Upload from Gallery</span>
+            </label>
+            <input id="prodImageFile" type="file" accept="image/*" class="hidden" />
+            <p class="text-[11px] text-sand/70">Auto-compressed cleanly for instant mobile &amp; tablet loading.</p>
+            <div>
+              <label for="prodImageUrl" class="block text-[11px] text-sand mb-1">Or paste Image URL</label>
+              <input id="prodImageUrl" type="url" class="luxury-input text-xs" placeholder="https://..." />
+            </div>
+            <button type="button" id="clearProdImageBtn" class="hidden text-[11px] text-red-400 hover:underline cursor-pointer">
+              Remove photo (use Al Naqwa velvet card)
+            </button>
+          </div>
+        </div>
+
+        <div class="gold-divider"></div>
+
+        <!-- Basic Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="prodName" class="block text-[11px] text-sand mb-1.5">Product Name *</label>
+            <input id="prodName" type="text" class="luxury-input" placeholder="e.g., Oud Al-Mamlaka" required />
+            <p id="prodNameError" class="hidden text-[11px] text-red-400 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="prodCategory" class="block text-[11px] text-sand mb-1.5">Category *</label>
+            <select id="prodCategory" class="luxury-input">
+              <option value="Ultra Extrait Spray">Ultra Extrait Spray</option>
+              <option value="Pure Attar">Pure Attar</option>
+              <option value="Luxury Combo">Luxury Combo</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="prodTag" class="block text-[11px] text-sand mb-1.5">Optional Tag</label>
+            <input id="prodTag" type="text" class="luxury-input" placeholder="e.g., Signature" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodTag" data-val="Signature">Signature</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodTag" data-val="Limited Batch">Limited Batch</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodTag" data-val="Best Seller">Best Seller</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="prodConcentration" class="block text-[11px] text-sand mb-1.5">Concentration Badge *</label>
+            <input id="prodConcentration" type="text" class="luxury-input" placeholder="e.g., 35% Extrait" value="35% Extrait" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="35% Extrait">35% Extrait</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="40% Extrait">40% Extrait</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodConcentration" data-val="Pure Attar Oil">Pure Attar Oil</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="prodSize" class="block text-[11px] text-sand mb-1.5">Bottle Size *</label>
+            <input id="prodSize" type="text" class="luxury-input" placeholder="e.g., 30ml" value="30ml" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodSize" data-val="12ml">12ml</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodSize" data-val="30ml">30ml</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodSize" data-val="50ml">50ml</button>
+              <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-fill="prodSize" data-val="3x15ml">3x15ml</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="prodPrice" class="block text-[11px] text-sand mb-1.5">Price in BDT (&#2547;) *</label>
+            <input id="prodPrice" type="number" min="0" step="1" inputmode="numeric" class="luxury-input tabular-nums" placeholder="e.g., 1650" required />
+            <p id="prodPriceError" class="hidden text-[11px] text-red-400 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="prodComparePrice" class="block text-[11px] text-sand mb-1.5">Compare-At Price (&#2547;) <span class="text-sand/55">(optional)</span></label>
+            <input id="prodComparePrice" type="number" min="0" step="1" inputmode="numeric" class="luxury-input tabular-nums" placeholder="e.g., 1950" />
+          </div>
+        </div>
+
+        <!-- Scent Pyramid -->
+        <div class="space-y-3 pt-1">
+          <p class="text-[11px] tracking-[0.2em] uppercase text-goldLight">Scent Pyramid</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="prodTopNotes" class="block text-[11px] text-sand mb-1">Top Notes</label>
+              <input id="prodTopNotes" type="text" class="luxury-input text-xs" placeholder="Bergamot, Saffron" />
+            </div>
+            <div>
+              <label for="prodHeartNotes" class="block text-[11px] text-sand mb-1">Heart Notes</label>
+              <input id="prodHeartNotes" type="text" class="luxury-input text-xs" placeholder="Damask Rose, Amber" />
+            </div>
+            <div>
+              <label for="prodBaseNotes" class="block text-[11px] text-sand mb-1">Base Notes</label>
+              <input id="prodBaseNotes" type="text" class="luxury-input text-xs" placeholder="Smoky Oud, Musk" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="prodDescription" class="block text-[11px] text-sand mb-1.5">Short Luxury Description</label>
+          <textarea id="prodDescription" rows="3" class="luxury-input resize-none" placeholder="Describe the mood, projection, and character of this fragrance..."></textarea>
+        </div>
+
+        <!-- Inline Delete Confirm Area (Shown when editing) -->
+        <div id="prodDeleteArea" class="hidden pt-2 border-t border-gold/15 flex items-center justify-between gap-3">
+          <button type="button" id="prodDeletePromptBtn" class="text-xs text-red-400 hover:text-red-300 transition-colors cursor-pointer">
+            Delete this fragrance
+          </button>
+          <div id="prodDeleteConfirmWrap" class="hidden flex items-center gap-2">
+            <span class="text-[11px] text-sand">Are you sure?</span>
+            <button type="button" id="prodDeleteCancelBtn" class="px-3 py-1.5 rounded-lg border border-gold/25 text-[11px] text-sand cursor-pointer">Cancel</button>
+            <button type="button" id="prodDeleteConfirmBtn" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-500 text-[11px] font-semibold text-white cursor-pointer">Delete</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Footer -->
+      <div class="px-5 sm:px-7 py-4 border-t border-gold/18 bg-obsidian/90 flex items-center justify-end gap-3 shrink-0">
+        <button type="button" data-close-modal="productModal" class="btn-gold-outline px-5 py-2.5 rounded-xl text-xs uppercase tracking-[0.14em] cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" form="productForm" id="saveProductBtn" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer">
+          Save Fragrance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- C. Store Settings & Backup Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-3 sm:p-6 bg-black/82 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel w-full max-w-2xl max-h-[92vh] rounded-3xl glass-drawer border border-gold/30 flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-gold/18 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="settingsModalTitle" class="font-display text-lg sm:text-xl tracking-[0.12em] uppercase text-goldLight">Store Settings</h3>
+          <p class="text-[11px] text-sand mt-0.5">Manage brand logo, delivery rates, PIN security &amp; GitHub export</p>
+        </div>
+        <button type="button" data-close-modal="settingsModal" class="w-9 h-9 rounded-full border border-gold/25 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close settings modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 sm:px-7 border-b border-gold/15 flex items-center gap-5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" class="studio-tab active py-3.5 text-xs tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer" data-settings-tab="brand">Brand &amp; Logo</button>
+        <button type="button" class="studio-tab py-3.5 text-xs tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer" data-settings-tab="contact">Contact &amp; Delivery</button>
+        <button type="button" class="studio-tab py-3.5 text-xs tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer" data-settings-tab="security">Security</button>
+        <button type="button" class="studio-tab py-3.5 text-xs tracking-[0.14em] uppercase whitespace-nowrap cursor-pointer" data-settings-tab="backup">Backup &amp; Publish</button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+        <!-- Tab 1: Brand & Logo -->
+        <div id="settingsPane-brand" class="settings-pane space-y-5">
+          <div class="rounded-2xl border border-gold/20 velvet-surface p-5 flex flex-col sm:flex-row items-center gap-5">
+            <img id="settingsLogoPreview" src="./logo.png" alt="Current brand logo" class="w-32 h-32 object-contain logo-blend shrink-0" />
+            <div class="flex-1 space-y-2.5 text-center sm:text-left">
+              <p class="font-display text-sm tracking-[0.14em] uppercase text-goldLight">Upload / Update Brand Logo</p>
+              <p class="text-xs text-sand font-light">Swap <code class="text-goldLight/90">logo.png</code> directly from your tablet gallery. Transparent PNGs or dark-background logos blend seamlessly across the site.</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                <label for="brandLogoInput" class="btn-gold px-4 py-2 rounded-lg text-[11px] font-semibold tracking-[0.14em] uppercase cursor-pointer">
+                  Upload Logo
+                </label>
+                <input id="brandLogoInput" type="file" accept="image/*" class="hidden" />
+                <button type="button" id="resetLogoBtn" class="btn-gold-outline px-4 py-2 rounded-lg text-[11px] tracking-[0.12em] uppercase cursor-pointer">
+                  Reset Default
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="setHeroHeadline" class="block text-[11px] text-sand mb-1.5">Hero Headline</label>
+            <input id="setHeroHeadline" type="text" class="luxury-input" />
+          </div>
+          <div>
+            <label for="setHeroSubheadline" class="block text-[11px] text-sand mb-1.5">Hero Subheadline</label>
+            <textarea id="setHeroSubheadline" rows="3" class="luxury-input resize-none"></textarea>
+          </div>
+          <div>
+            <label for="setMotto" class="block text-[11px] text-sand mb-1.5">Brand Motto</label>
+            <input id="setMotto" type="text" class="luxury-input" />
+          </div>
+        </div>
+
+        <!-- Tab 2: Contact & Delivery -->
+        <div id="settingsPane-contact" class="settings-pane hidden space-y-4">
+          <div>
+            <label for="setWhatsapp" class="block text-[11px] text-sand mb-1.5">WhatsApp Number (international format, no +)</label>
+            <input id="setWhatsapp" type="tel" inputmode="numeric" class="luxury-input tabular-nums" placeholder="8801XXXXXXXXX" />
+            <p class="text-[11px] text-sand/65 mt-1">Example: <span class="font-mono text-goldLight/80">8801712345678</span></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="setFbHandle" class="block text-[11px] text-sand mb-1.5">Facebook Page Name</label>
+              <input id="setFbHandle" type="text" class="luxury-input" placeholder="al naqwa" />
+            </div>
+            <div>
+              <label for="setFbUrl" class="block text-[11px] text-sand mb-1.5">Facebook Page URL</label>
+              <input id="setFbUrl" type="url" class="luxury-input text-xs" placeholder="https://facebook.com/..." />
+            </div>
+            <div>
+              <label for="setIgHandle" class="block text-[11px] text-sand mb-1.5">Instagram Handle Name</label>
+              <input id="setIgHandle" type="text" class="luxury-input" placeholder="al naqwa" />
+            </div>
+            <div>
+              <label for="setIgUrl" class="block text-[11px] text-sand mb-1.5">Instagram URL</label>
+              <input id="setIgUrl" type="url" class="luxury-input text-xs" placeholder="https://instagram.com/..." />
+            </div>
+          </div>
+
+          <div class="gold-divider my-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="setInsideDhaka" class="block text-[11px] text-sand mb-1.5">Inside Dhaka Delivery (&#2547;)</label>
+              <input id="setInsideDhaka" type="number" min="0" inputmode="numeric" class="luxury-input tabular-nums" />
+            </div>
+            <div>
+              <label for="setOutsideDhaka" class="block text-[11px] text-sand mb-1.5">Outside Dhaka Delivery (&#2547;)</label>
+              <input id="setOutsideDhaka" type="number" min="0" inputmode="numeric" class="luxury-input tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Security -->
+        <div id="settingsPane-security" class="settings-pane hidden space-y-5">
+          <label class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-gold/20 bg-obsidian/50 cursor-pointer">
+            <div>
+              <p class="text-sm text-ivory font-medium">Protect Owner Studio with PIN</p>
+              <p class="text-xs text-sand mt-0.5">Recommended so customers don&rsquo;t accidentally open Edit Mode.</p>
+            </div>
+            <input id="setPinEnabled" type="checkbox" class="w-5 h-5 accent-[#D4AF37] cursor-pointer" />
+          </label>
+
+          <div class="rounded-2xl border border-gold/20 bg-obsidian/50 p-5 space-y-3">
+            <p class="font-display text-xs tracking-[0.18em] uppercase text-goldLight">Change Owner PIN</p>
+            <p class="text-xs text-sand">Enter a 4 to 6 digit numeric PIN. Leave blank to keep your current PIN.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="setNewPin" class="block text-[11px] text-sand mb-1">New PIN</label>
+                <input id="setNewPin" type="password" inputmode="numeric" maxlength="6" class="luxury-input tabular-nums tracking-[0.3em]" placeholder="••••" />
+              </div>
+              <div>
+                <label for="setConfirmPin" class="block text-[11px] text-sand mb-1">Confirm New PIN</label>
+                <input id="setConfirmPin" type="password" inputmode="numeric" maxlength="6" class="luxury-input tabular-nums tracking-[0.3em]" placeholder="••••" />
+              </div>
+            </div>
+            <p id="setPinError" class="hidden text-[11px] text-red-400"></p>
+          </div>
+        </div>
+
+        <!-- Tab 4: Backup & Publish -->
+        <div id="settingsPane-backup" class="settings-pane hidden space-y-4">
+          <div class="rounded-2xl border border-gold/20 bg-obsidian/50 p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-sand uppercase tracking-wider">Device Storage Usage</span>
+              <span id="storageUsageText" class="text-goldLight tabular-nums">Calculating...</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden">
+              <div id="storageUsageBar" class="h-full w-[5%] rounded-full bg-gradient-to-r from-gold to-goldLight transition-all"></div>
+            </div>
+            <p class="text-[11px] text-sand/70">Compressed photos &amp; edits auto-save in your browser&rsquo;s <code class="text-goldLight/80">localStorage</code> (~5 MB limit).</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="exportJsonBtn" class="btn-gold-outline py-3 px-4 rounded-xl text-xs tracking-[0.12em] uppercase cursor-pointer">
+              Export Store Data (JSON)
+            </button>
+            <label for="importJsonInput" class="btn-gold-outline py-3 px-4 rounded-xl text-xs tracking-[0.12em] uppercase text-center cursor-pointer">
+              Import Store Data (JSON)
+            </label>
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <div class="rounded-2xl border border-gold/28 bg-emerald/20 p-5 space-y-3">
+            <p class="font-display text-xs tracking-[0.16em] uppercase text-goldLight">Publish Permanently to GitHub Pages</p>
+            <p class="text-xs text-sand leading-relaxed">
+              Click below to copy your ready-to-publish catalog JSON, then replace <code class="text-goldLight/90">store-data.json</code> in your GitHub repository so every visitor sees your products automatically.
+            </p>
+            <button type="button" id="copyPublishJsonBtn" class="btn-gold w-full py-3 rounded-xl text-xs font-semibold tracking-[0.14em] uppercase cursor-pointer">
+              Copy Ready-to-Publish JSON
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="clearCatalogBtn" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">
+              Clear All Products
+            </button>
+            <div id="clearCatalogConfirm" class="hidden flex items-center gap-2">
+              <span class="text-[11px] text-sand">Remove every product?</span>
+              <button type="button" id="clearCatalogCancelBtn" class="px-3 py-1 rounded-lg border border-gold/25 text-[11px] text-sand cursor-pointer">Cancel</button>
+              <button type="button" id="clearCatalogYesBtn" class="px-3 py-1 rounded-lg bg-red-600 text-[11px] font-semibold text-white cursor-pointer">Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 sm:px-7 py-4 border-t border-gold/18 bg-obsidian/90 flex items-center justify-end gap-3 shrink-0">
+        <button type="button" data-close-modal="settingsModal" class="btn-gold-outline px-5 py-2.5 rounded-xl text-xs uppercase tracking-[0.14em] cursor-pointer">
+          Close
+        </button>
+        <button type="button" id="saveSettingsBtn" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- D. Product Scent-Pyramid Quick-View Modal -->
+  <div id="detailModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-3 sm:p-6 bg-black/82 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Fragrance details">
+    <div id="detailModalBody" class="modal-panel w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl glass-drawer border border-gold/28 shadow-2xl"></div>
+  </div>
+
+  <!-- E. Clipboard Copy Fallback Modal -->
+  <div id="copyFallbackModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="copyFallbackTitle">
+    <div class="modal-panel w-full max-w-lg rounded-3xl glass-drawer border border-gold/30 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="copyFallbackTitle" class="font-display text-base tracking-[0.14em] uppercase text-goldLight">Copy Text</h3>
+        <button type="button" data-close-modal="copyFallbackModal" class="w-8 h-8 rounded-full border border-gold/25 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close copy dialog">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <p id="copyFallbackDesc" class="text-xs text-sand"></p>
+      <textarea id="copyFallbackArea" rows="9" readonly class="luxury-input font-mono text-[11px] leading-relaxed"></textarea>
+      <div class="flex items-center justify-end gap-2.5">
+        <button type="button" id="copyFallbackBtn" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer">
+          Copy All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
