@@ -825,26 +825,429 @@ select.luxury-input option {
   100% { transform: translateX(120%); }
 }
 
+/* ---- Scroll Reading Progress Bar ---- */
+#scrollProgressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #9d7a22 0%, #d4af37 50%, #f3dfa2 100%);
+  box-shadow: 0 0 12px rgba(230, 200, 122, 0.7);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* ---- Enhanced Hero Entrance Choreography & Breathing Halo ---- */
+.hero-logo-halo-animated {
+  animation: heroHaloBreath 6.5s ease-in-out infinite;
+}
+
+@keyframes heroHaloBreath {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.hero-stagger {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+html.page-ready .hero-stagger {
+  animation: heroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html.page-ready .hero-stagger-1 { animation-delay: 0.08s; }
+html.page-ready .hero-stagger-2 { animation-delay: 0.18s; }
+html.page-ready .hero-stagger-3 { animation-delay: 0.28s; }
+html.page-ready .hero-stagger-4 { animation-delay: 0.38s; }
+html.page-ready .hero-stagger-5 { animation-delay: 0.48s; }
+html.page-ready .hero-stagger-6 { animation-delay: 0.60s; }
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-divider-draw {
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+html.page-ready .hero-divider-draw {
+  animation: dividerExpand 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+
+@keyframes dividerExpand {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- Extra Scroll Reveal Variants ---- */
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.96) translateY(18px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-scale.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.reveal-delay-4 { transition-delay: 0.38s; }
+
+/* ---- Subtle Corner Scroll Cue Float ---- */
+.scroll-cue-float {
+  animation: cueFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes cueFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+/* ---- Trust & Guarantee Bar ---- */
+.trust-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(20, 16, 13, 0.72) 0%, rgba(10, 10, 11, 0.92) 60%, rgba(13, 29, 23, 0.44) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.trust-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(230, 200, 122, 0.08) 50%, transparent 75%);
+  transform: translateX(-110%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.trust-card:hover {
+  border-color: rgba(230, 200, 122, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.8), 0 0 24px -10px rgba(212, 175, 55, 0.18);
+}
+
+.trust-card:hover::after {
+  transform: translateX(110%);
+}
+
+.trust-icon-ring {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(13, 29, 23, 0.65));
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+}
+
+.trust-card:hover .trust-icon-ring {
+  transform: scale(1.08);
+  border-color: rgba(230, 200, 122, 0.65);
+}
+
+/* ---- Product Size Selector Pills & Mood Chips ---- */
+.size-pill {
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(7, 7, 8, 0.65);
+  color: var(--sand);
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.size-pill:hover {
+  border-color: rgba(230, 200, 122, 0.55);
+  color: var(--ivory);
+}
+
+.size-pill.active {
+  border-color: rgba(230, 200, 122, 0.85);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(13, 29, 23, 0.65));
+  color: var(--gold-light);
+  box-shadow: 0 0 14px -4px rgba(212, 175, 55, 0.4);
+}
+
+.mood-chip {
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: rgba(13, 29, 23, 0.45);
+  color: rgba(230, 200, 122, 0.9);
+  letter-spacing: 0.08em;
+}
+
+/* ---- Animated Longevity & Projection Meters ---- */
+.perf-bar-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(244, 239, 230, 0.09);
+  overflow: hidden;
+}
+
+.perf-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #9d7a22 0%, #d4af37 58%, #f3dfa2 100%);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.perf-bar-fill.animate-in,
+.product-card.visible .perf-bar-fill {
+  transform: scaleX(1);
+}
+
+/* ---- Verified Customer Reviews Section ---- */
+.review-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(20, 16, 13, 0.88) 0%, rgba(9, 9, 10, 0.96) 58%, rgba(13, 29, 23, 0.48) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  transition: border-color 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.review-card:hover {
+  border-color: rgba(230, 200, 122, 0.48);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.85), 0 0 26px -12px rgba(212, 175, 55, 0.18);
+}
+
+.star-filled {
+  color: #e6c87a;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.35));
+}
+
+/* ---- Smooth Animated FAQ Accordion ---- */
+.faq-item {
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: linear-gradient(155deg, rgba(20, 16, 13, 0.76) 0%, rgba(8, 8, 9, 0.94) 100%);
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.faq-item:hover {
+  border-color: rgba(230, 200, 122, 0.38);
+}
+
+.faq-item.open {
+  border-color: rgba(230, 200, 122, 0.56);
+  background: linear-gradient(155deg, rgba(13, 29, 23, 0.45) 0%, rgba(16, 13, 11, 0.96) 100%);
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.85), 0 0 22px -12px rgba(212, 175, 55, 0.2);
+}
+
+.faq-answer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-item.open .faq-answer-wrap {
+  grid-template-rows: 1fr;
+}
+
+.faq-answer-inner {
+  overflow: hidden;
+}
+
+.faq-icon {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.faq-item.open .faq-icon {
+  transform: rotate(45deg);
+  color: #f3dfa2;
+}
+
+/* ---- Cart Free Delivery Progress Bar & Badge Bump ---- */
+.free-ship-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(244, 239, 230, 0.09);
+  overflow: hidden;
+}
+
+.free-ship-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #9d7a22 0%, #d4af37 52%, #f3dfa2 100%);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.free-ship-fill.unlocked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 252, 235, 0.65) 50%, transparent 100%);
+  animation: barShimmer 2.4s ease-in-out infinite;
+}
+
+.badge-bump {
+  animation: badgePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38); }
+  100% { transform: scale(1); }
+}
+
+/* ---- Floating WhatsApp "Help Me Choose" Button ---- */
+.wa-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(13, 29, 23, 0.94) 0%, rgba(16, 13, 11, 0.96) 100%);
+  border: 1px solid rgba(230, 200, 122, 0.58);
+  color: #f3dfa2;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.85), 0 0 24px -8px rgba(212, 175, 55, 0.35);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+@media (min-width: 640px) {
+  .wa-fab {
+    right: 24px;
+    bottom: 24px;
+    padding: 0.78rem 1.15rem;
+  }
+}
+
+.wa-fab::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  pointer-events: none;
+  animation: waRingPulse 3.4s ease-out infinite;
+}
+
+@keyframes waRingPulse {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.65;
+  }
+  70%, 100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.wa-fab:hover {
+  transform: translateY(-3px) scale(1.03);
+  border-color: rgba(243, 223, 162, 0.9);
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.9), 0 0 32px -6px rgba(212, 175, 55, 0.5);
+}
+
+/* Product Card Stagger Smooth Lift */
+.product-card {
+  animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle metallic card top highlight on hover */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: linear-gradient(145deg, rgba(243, 223, 162, 0.2), transparent 36%, transparent 64%, rgba(212, 175, 55, 0.14)) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.product-card:hover::after {
+  opacity: 1;
+}
+
+/* Make product-card positioning context for subtle hover frame */
+.product-card {
+  position: relative;
+}
+
+/* Star Rating Interactive Buttons */
+.star-pick {
+  color: rgba(168, 159, 145, 0.4);
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.star-pick.active {
+  color: #e6c87a;
+}
+
+.star-pick:hover {
+  transform: scale(1.15);
+}
+
 /* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .reveal,
+  .reveal-scale,
+  .hero-stagger,
+  .hero-divider-draw,
+  .product-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
   }
   .compare-row,
   .compare-icon-naqwa,
-  .compare-bar-fill {
+  .compare-bar-fill,
+  .perf-bar-fill {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
     animation: none !important;
   }
   .compare-card-naqwa::before,
-  .compare-bar-gold::after {
+  .compare-bar-gold::after,
+  .free-ship-fill.unlocked::after,
+  .wa-fab::before,
+  .hero-logo-halo-animated,
+  .scroll-cue-float {
     animation: none !important;
     display: none;
   }

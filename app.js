@@ -57,6 +57,24 @@
       naqwaPoint1: '25%± oil concentration',
       naqwaPoint2: 'Premium-grade essential oils',
       naqwaPoint3: 'Higher longevity',
+      showTrustBar: true,
+      trust1Title: 'Cash on Delivery',
+      trust1Desc: 'All across Bangladesh',
+      trust2Title: 'Fast 24–48h Dispatch',
+      trust2Desc: 'Hand-packed in Dhaka',
+      trust3Title: 'Zero-Stain IPM Blend',
+      trust3Desc: 'Safe on white Panjabis',
+      trust4Title: 'Check Before Paying',
+      trust4Desc: 'Inspect parcel on arrival',
+      showReviews: true,
+      reviewsLabel: 'Client Impressions',
+      reviewsTitle: 'Voices of Distinction',
+      reviewsSubtitle: 'Real feedback from fragrance enthusiasts across Bangladesh.',
+      showFaq: true,
+      faqLabel: 'Good to Know',
+      faqTitle: 'Frequently Asked',
+      faqSubtitle:
+        'Everything you need to know about our concentration, attars, delivery, and Pioneer Circle.',
       priveLabel: 'The Al Naqwa Privé Circle • Pioneer Customers Only',
       priveTitle: 'Buy 5, Receive Your 6th Fragrance Free — For Life',
       priveDesc:
@@ -70,21 +88,81 @@
       instagramUrl: 'https://www.instagram.com/',
       deliveryInsideDhaka: 60,
       deliveryOutsideDhaka: 120,
+      freeShipEnabled: true,
+      freeShipThreshold: 2000,
+      showWaFab: true,
+      waFabLabel: 'Help Me Choose',
+      waFabMessage: 'Assalamu Alaikum! I need help choosing a fragrance from Al Naqwa.',
+      webhookEnabled: false,
+      webhookUrl: '',
+      showNavbarStudio: false,
       pinEnabled: true,
       ownerPin: '1234',
       customLogoDataUrl: null,
     },
     products: [],
+    reviews: [],
+    faqs: [
+      {
+        id: 'faq-1',
+        question: 'How long do Al Naqwa 25%± Extrait Sprays last?',
+        answer:
+          "Our sprays are crafted with 25%± premium perfume oil and matured for 14 days. In Bangladesh's humid climate, expect strong initial projection and lasting skin longevity, with the scent lingering on fabric for 24+ hours.",
+      },
+      {
+        id: 'faq-2',
+        question: 'Will your roll-on attar oils stain white Panjabis or shirts?',
+        answer:
+          'No. Our pure attars are blended with cosmetic-grade Isopropyl Myristate (IPM), giving a silky, non-greasy glide that absorbs smoothly into skin without leaving heavy oil marks on clothing.',
+      },
+      {
+        id: 'faq-3',
+        question: 'How fast is Cash on Delivery inside and outside Dhaka?',
+        answer:
+          'Orders inside Dhaka are typically delivered within 24–48 hours. Nationwide deliveries outside Dhaka arrive in 2–4 business days via courier. You can inspect your parcel before completing payment.',
+      },
+      {
+        id: 'faq-4',
+        question: 'How does the Pioneer 5 + 1 Free offer work?',
+        answer:
+          'Exclusively for our pioneer customers: every qualifying purchase of 6ml+ pure attars or 30ml+ concentrated extrait sprays counts toward your lifetime record. After 5 completed purchases, your 6th fragrance is completely free.',
+      },
+    ],
   };
+
+  const SHEETS_SCRIPT_TEMPLATE = `// Paste into Extensions -> Apps Script in your Google Sheet, then Deploy -> Web app (Anyone)
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Date', 'Channel', 'Customer Name', 'Mobile', 'Address', 'Zone', 'Items', 'Subtotal', 'Delivery', 'Grand Total', 'Note']);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(),
+    data.channel || 'WhatsApp',
+    data.name || '',
+    data.phone || '',
+    data.address || '',
+    data.zone || '',
+    (data.items || []).map(function(i){ return i.name + ' (' + i.size + ') x' + i.qty; }).join(', '),
+    data.subtotal || 0,
+    data.deliveryFee || 0,
+    data.grandTotal || 0,
+    data.note || ''
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
 
   /* ---- Runtime State ---- */
   let store = structuredClone(DEFAULT_STORE);
-  let cart = []; // [{ productId, qty }]
+  let cart = []; // [{ productId, size, qty }]
+  let selectedSizes = {}; // { [productId]: variantIndex }
   let deliveryZone = 'inside'; // 'inside' | 'outside'
   let activeCategory = 'All';
   let ownerUnlocked = false;
   let pinBuffer = '';
   let currentProductImage = ''; // Data URL or external URL inside Product Modal
+  let currentReviewPhoto = ''; // Data URL or external URL inside Review Modal
   let revealObserver = null;
 
   /* ---- Utility Helpers ---- */
@@ -245,6 +323,15 @@
       }
       base.settings.deliveryInsideDhaka = Math.max(0, Number(base.settings.deliveryInsideDhaka) || 0);
       base.settings.deliveryOutsideDhaka = Math.max(0, Number(base.settings.deliveryOutsideDhaka) || 0);
+      base.settings.freeShipEnabled = raw.settings.freeShipEnabled !== false;
+      base.settings.freeShipThreshold = Math.max(0, Number(raw.settings.freeShipThreshold ?? 2000) || 2000);
+      base.settings.showTrustBar = raw.settings.showTrustBar !== false;
+      base.settings.showReviews = raw.settings.showReviews !== false;
+      base.settings.showFaq = raw.settings.showFaq !== false;
+      base.settings.showWaFab = raw.settings.showWaFab !== false;
+      base.settings.showNavbarStudio = raw.settings.showNavbarStudio === true;
+      base.settings.webhookEnabled = raw.settings.webhookEnabled === true;
+      base.settings.webhookUrl = sanitizeUrl(raw.settings.webhookUrl || '', true);
       base.settings.benchmarkMarketPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkMarketPercent) || 30));
       base.settings.benchmarkBrandPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkBrandPercent) || 63));
       base.settings.pinEnabled = raw.settings.pinEnabled !== false;
@@ -253,27 +340,91 @@
     if (Array.isArray(raw.products)) {
       base.products = raw.products
         .filter((p) => p && typeof p === 'object' && p.name)
-        .map((p) => ({
-          id: String(p.id || generateId()),
-          name: String(p.name).trim(),
-          category: ['Ultra Extrait Spray', 'Pure Attar', 'Luxury Combo'].includes(p.category)
-            ? p.category
-            : 'Ultra Extrait Spray',
-          concentration: String(p.concentration || '25%± Extrait').trim(),
-          size: String(p.size || '30ml').trim(),
-          price: Math.max(0, Math.round(Number(p.price) || 0)),
-          compareAtPrice: p.compareAtPrice ? Math.max(0, Math.round(Number(p.compareAtPrice) || 0)) : null,
-          topNotes: String(p.topNotes || '').trim(),
-          heartNotes: String(p.heartNotes || '').trim(),
-          baseNotes: String(p.baseNotes || '').trim(),
-          description: String(p.description || '').trim(),
-          image: sanitizeUrl(p.image || '', true),
-          tag: String(p.tag || '').trim(),
-          createdAt: p.createdAt || new Date().toISOString(),
+        .map((p) => {
+          const baseSize = String(p.size || '30ml').trim();
+          const basePrice = Math.max(0, Math.round(Number(p.price) || 0));
+          const baseCompare = p.compareAtPrice
+            ? Math.max(0, Math.round(Number(p.compareAtPrice) || 0))
+            : null;
+          const variants = Array.isArray(p.variants)
+            ? p.variants
+                .filter((v) => v && v.size && Number(v.price) > 0)
+                .map((v) => ({
+                  size: String(v.size).trim(),
+                  price: Math.max(0, Math.round(Number(v.price) || 0)),
+                  compareAtPrice: v.compareAtPrice
+                    ? Math.max(0, Math.round(Number(v.compareAtPrice) || 0))
+                    : null,
+                }))
+            : [];
+          return {
+            id: String(p.id || generateId()),
+            name: String(p.name).trim(),
+            category: ['Ultra Extrait Spray', 'Pure Attar', 'Luxury Combo'].includes(p.category)
+              ? p.category
+              : 'Ultra Extrait Spray',
+            concentration: String(p.concentration || '25%± Extrait').trim(),
+            size: baseSize,
+            price: basePrice,
+            compareAtPrice: baseCompare,
+            variants,
+            moods: String(p.moods || '').trim(),
+            longevityScore: Math.min(10, Math.max(1, Number(p.longevityScore) || 8)),
+            longevityText: String(p.longevityText || '').trim(),
+            projectionScore: Math.min(10, Math.max(1, Number(p.projectionScore) || 8)),
+            projectionText: String(p.projectionText || '').trim(),
+            topNotes: String(p.topNotes || '').trim(),
+            heartNotes: String(p.heartNotes || '').trim(),
+            baseNotes: String(p.baseNotes || '').trim(),
+            description: String(p.description || '').trim(),
+            image: sanitizeUrl(p.image || '', true),
+            tag: String(p.tag || '').trim(),
+            createdAt: p.createdAt || new Date().toISOString(),
+          };
+        });
+    }
+    if (Array.isArray(raw.reviews)) {
+      base.reviews = raw.reviews
+        .filter((r) => r && typeof r === 'object' && r.name && r.text)
+        .map((r) => ({
+          id: String(r.id || 'rev-' + generateId()),
+          name: String(r.name).trim(),
+          area: String(r.area || '').trim(),
+          product: String(r.product || '').trim(),
+          rating: Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5))),
+          text: String(r.text).trim(),
+          photo: sanitizeUrl(r.photo || '', true),
+        }));
+    }
+    if (Array.isArray(raw.faqs)) {
+      base.faqs = raw.faqs
+        .filter((f) => f && typeof f === 'object' && f.question && f.answer)
+        .map((f) => ({
+          id: String(f.id || 'faq-' + generateId()),
+          question: String(f.question).trim(),
+          answer: String(f.answer).trim(),
         }));
     }
     base.updatedAt = raw.updatedAt || null;
     return base;
+  }
+
+  function getProductVariants(product) {
+    const primary = {
+      size: product.size || '30ml',
+      price: Math.max(0, Number(product.price) || 0),
+      compareAtPrice: product.compareAtPrice ? Math.max(0, Number(product.compareAtPrice) || 0) : null,
+    };
+    const extras = Array.isArray(product.variants)
+      ? product.variants.filter((v) => v && v.size && v.size !== primary.size)
+      : [];
+    return [primary, ...extras];
+  }
+
+  function getActiveVariant(product) {
+    const list = getProductVariants(product);
+    const idx = Number(selectedSizes[product.id]) || 0;
+    return list[Math.min(idx, list.length - 1)] || list[0];
   }
 
   function saveStore() {
@@ -346,10 +497,19 @@
   }
 
   function pruneCart() {
-    const validIds = new Set(store.products.map((p) => p.id));
+    const prodMap = new Map(store.products.map((p) => [p.id, p]));
     cart = cart
-      .filter((item) => item && validIds.has(item.productId) && Number(item.qty) > 0)
-      .map((item) => ({ productId: item.productId, qty: Math.floor(Number(item.qty)) }));
+      .filter((item) => item && prodMap.has(item.productId) && Number(item.qty) > 0)
+      .map((item) => {
+        const prod = prodMap.get(item.productId);
+        const variants = getProductVariants(prod);
+        const matched = item.size ? variants.find((v) => v.size === item.size) : null;
+        return {
+          productId: item.productId,
+          size: matched ? matched.size : variants[0].size,
+          qty: Math.floor(Number(item.qty)),
+        };
+      });
     saveCart();
   }
 
@@ -440,9 +600,18 @@
 
   function hasAnyOpenOverlay() {
     const drawerOpen = !$('#cartDrawer').classList.contains('translate-x-full');
-    const modalOpen = ['pinModal', 'productModal', 'settingsModal', 'detailModal', 'copyFallbackModal'].some(
-      (id) => !document.getElementById(id).classList.contains('hidden')
-    );
+    const modalOpen = [
+      'pinModal',
+      'productModal',
+      'settingsModal',
+      'detailModal',
+      'copyFallbackModal',
+      'reviewModal',
+      'faqModal',
+    ].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
     return drawerOpen || modalOpen;
   }
 
@@ -508,6 +677,36 @@
     setText('#priveDescDisplay', s.priveDesc, d.priveDesc);
     setText('#priveButtonDisplay', s.priveButtonText, d.priveButtonText);
 
+    // Trust & Guarantee Bar
+    const trustBar = $('#trustBar');
+    if (trustBar) trustBar.classList.toggle('hidden', s.showTrustBar === false);
+    setText('#trust1TitleDisplay', s.trust1Title, d.trust1Title);
+    setText('#trust1DescDisplay', s.trust1Desc, d.trust1Desc);
+    setText('#trust2TitleDisplay', s.trust2Title, d.trust2Title);
+    setText('#trust2DescDisplay', s.trust2Desc, d.trust2Desc);
+    setText('#trust3TitleDisplay', s.trust3Title, d.trust3Title);
+    setText('#trust3DescDisplay', s.trust3Desc, d.trust3Desc);
+    setText('#trust4TitleDisplay', s.trust4Title, d.trust4Title);
+    setText('#trust4DescDisplay', s.trust4Desc, d.trust4Desc);
+
+    // Reviews & FAQ Headers + Visibility
+    const reviewsSec = $('#reviews');
+    if (reviewsSec) reviewsSec.classList.toggle('hidden', s.showReviews === false && !ownerUnlocked);
+    setText('#reviewsLabelDisplay', s.reviewsLabel, d.reviewsLabel);
+    setText('#reviewsTitleDisplay', s.reviewsTitle, d.reviewsTitle);
+    setText('#reviewsSubtitleDisplay', s.reviewsSubtitle, d.reviewsSubtitle);
+
+    const faqSec = $('#faq');
+    if (faqSec) faqSec.classList.toggle('hidden', s.showFaq === false && !ownerUnlocked);
+    setText('#faqLabelDisplay', s.faqLabel, d.faqLabel);
+    setText('#faqTitleDisplay', s.faqTitle, d.faqTitle);
+    setText('#faqSubtitleDisplay', s.faqSubtitle, d.faqSubtitle);
+
+    // Floating WhatsApp Quick-Chat Button
+    const waFab = $('#waFab');
+    if (waFab) waFab.classList.toggle('hidden', s.showWaFab === false);
+    setText('#waFabLabel', s.waFabLabel, d.waFabLabel);
+
     // Footer
     setText('#footerMottoDisplay', s.motto, d.motto);
     setText('#footerTaglineDisplay', s.footerTagline, d.footerTagline);
@@ -550,6 +749,10 @@
     const toggleBtn = $('#ownerToggleBtn');
     const toggleLabel = $('#ownerToggleLabel');
     const lockIcon = $('#ownerLockIcon');
+    const showNavBtn = ownerUnlocked || store.settings.showNavbarStudio === true;
+
+    toggleBtn.classList.toggle('hidden', !showNavBtn);
+    toggleBtn.classList.toggle('flex', showNavBtn);
 
     if (ownerUnlocked) {
       document.documentElement.dataset.ownerOpen = 'true';
@@ -569,7 +772,14 @@
         '<path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />';
     }
 
+    const reviewsSec = $('#reviews');
+    if (reviewsSec) reviewsSec.classList.toggle('hidden', store.settings.showReviews === false && !ownerUnlocked);
+    const faqSec = $('#faq');
+    if (faqSec) faqSec.classList.toggle('hidden', store.settings.showFaq === false && !ownerUnlocked);
+
     renderProducts();
+    renderReviews();
+    renderFaqs();
   }
 
   /* ---- Logo Helper for Templates ---- */
@@ -715,7 +925,20 @@
     $$('[data-add-cart]', container).forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        addToCart(btn.getAttribute('data-add-cart'));
+        const pid = btn.getAttribute('data-add-cart');
+        const product = store.products.find((p) => p.id === pid);
+        const variant = product ? getActiveVariant(product) : null;
+        addToCart(pid, variant ? variant.size : null);
+      });
+    });
+
+    $$('[data-select-size]', container).forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pid = btn.getAttribute('data-product-id');
+        const idx = Number(btn.getAttribute('data-select-size')) || 0;
+        selectedSizes[pid] = idx;
+        renderProducts();
       });
     });
 
@@ -757,10 +980,18 @@
 
   function renderProductCard(product, logo) {
     const safeImg = sanitizeUrl(product.image, true);
-    const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
+    const variants = getProductVariants(product);
+    const activeIdx = Math.min(Number(selectedSizes[product.id]) || 0, variants.length - 1);
+    const activeVar = variants[activeIdx] || variants[0];
+    const hasDiscount = activeVar.compareAtPrice && activeVar.compareAtPrice > activeVar.price;
     const notesSummary = [product.topNotes, product.heartNotes, product.baseNotes]
       .filter(Boolean)
       .join(' · ');
+    const moods = String(product.moods || '')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean)
+      .slice(0, 3);
     const logoCls = logo.isCustom ? 'logo-custom-blend' : 'logo-blend';
 
     return `
@@ -774,17 +1005,25 @@
         >
           ${
             safeImg
-              ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(product.name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />`
+              ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(product.name)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]" />`
               : `
                 <div class="w-full h-full flex flex-col items-center justify-center p-8">
                   <div class="absolute inset-4 rounded-xl border border-gold/12 pointer-events-none"></div>
-                  <img src="${escapeHtml(logo.src)}" alt="Al Naqwa Fragrances" class="w-36 sm:w-40 h-auto object-contain opacity-90 transition-transform duration-500 group-hover:scale-[1.04] ${logoCls}" />
+                  <img src="${escapeHtml(logo.src)}" alt="Al Naqwa Fragrances" class="w-36 sm:w-40 h-auto object-contain opacity-90 transition-transform duration-500 group-hover:scale-[1.05] ${logoCls}" />
                 </div>
               `
           }
 
-          <!-- Subtle Top Gradient Vignette for Badge Readability -->
+          <!-- Subtle Top/Bottom Gradient Vignette for Badge Readability -->
           <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/55 to-transparent pointer-events-none"></div>
+          ${
+            product.longevityText
+              ? `<div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent pointer-events-none"></div>
+                 <span class="absolute bottom-3 left-3.5 px-2.5 py-0.5 rounded-full bg-obsidian/70 backdrop-blur-md border border-gold/25 text-[10px] text-ivory/90 tracking-wide">
+                   &#9201; ${escapeHtml(product.longevityText)}
+                 </span>`
+              : ''
+          }
 
           <!-- Concentration Badge -->
           ${
@@ -805,7 +1044,7 @@
         <div class="p-5 sm:p-6 flex-1 flex flex-col">
           <div class="flex items-center justify-between gap-2 text-[10px] tracking-[0.22em] uppercase text-sand/80 mb-2">
             <span>${escapeHtml(product.category)}</span>
-            <span class="text-goldLight/90 tabular-nums">${escapeHtml(product.size)}</span>
+            <span class="text-goldLight/90 tabular-nums">${escapeHtml(activeVar.size)}</span>
           </div>
 
           <button
@@ -826,12 +1065,43 @@
               : ''
           }
 
+          ${
+            moods.length > 0
+              ? `<div class="flex flex-wrap gap-1.5 mt-3">
+                   ${moods
+                     .map((m) => `<span class="mood-chip px-2 py-0.5 rounded-full text-[9px] uppercase">${escapeHtml(m)}</span>`)
+                     .join('')}
+                 </div>`
+              : ''
+          }
+
+          ${
+            variants.length > 1
+              ? `<div class="flex flex-wrap gap-1.5 mt-3.5" role="group" aria-label="Select bottle size">
+                   ${variants
+                     .map(
+                       (v, i) => `
+                         <button
+                           type="button"
+                           data-product-id="${escapeHtml(product.id)}"
+                           data-select-size="${i}"
+                           class="size-pill ${i === activeIdx ? 'active' : ''} px-2.5 py-1 rounded-full text-[10px] font-medium tabular-nums cursor-pointer"
+                         >
+                           ${escapeHtml(v.size)}
+                         </button>
+                       `
+                     )
+                     .join('')}
+                 </div>`
+              : ''
+          }
+
           <div class="mt-auto pt-5 flex items-end justify-between gap-3">
             <div>
-              <span class="block font-display text-xl text-goldLight tracking-wide tabular-nums">${formatBDT(product.price)}</span>
+              <span class="block font-display text-xl text-goldLight tracking-wide tabular-nums">${formatBDT(activeVar.price)}</span>
               ${
                 hasDiscount
-                  ? `<span class="block text-xs text-sand/55 line-through tabular-nums">${formatBDT(product.compareAtPrice)}</span>`
+                  ? `<span class="block text-xs text-sand/55 line-through tabular-nums">${formatBDT(activeVar.compareAtPrice)}</span>`
                   : ''
               }
             </div>
@@ -906,11 +1176,20 @@
     const logo = getLogoSrc('full');
     const logoCls = logo.isCustom ? 'logo-custom-blend' : 'logo-blend';
     const safeImg = sanitizeUrl(product.image, true);
-    const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
+    const variants = getProductVariants(product);
+    let activeIdx = Math.min(Number(selectedSizes[product.id]) || 0, variants.length - 1);
+    const activeVar = variants[activeIdx] || variants[0];
+    const hasDiscount = activeVar.compareAtPrice && activeVar.compareAtPrice > activeVar.price;
+    const moods = String(product.moods || '')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean);
+    const longPct = Math.min(100, Math.max(10, (Number(product.longevityScore) || 8) * 10));
+    const projPct = Math.min(100, Math.max(10, (Number(product.projectionScore) || 8) * 10));
 
     $('#detailModalBody').innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-5 relative aspect-[4/5] md:aspect-auto md:min-h-[460px] velvet-surface overflow-hidden">
+        <div class="md:col-span-5 relative aspect-[4/5] md:aspect-auto md:min-h-[480px] velvet-surface overflow-hidden">
           ${
             safeImg
               ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover" />`
@@ -931,7 +1210,7 @@
           <div class="flex items-start justify-between gap-4 mb-4">
             <div>
               <p class="text-[10px] tracking-[0.26em] uppercase text-gold/90">
-                ${escapeHtml(product.category)} &bull; ${escapeHtml(product.size)}
+                ${escapeHtml(product.category)} &bull; <span id="detailSizeText">${escapeHtml(activeVar.size)}</span>
               </p>
               <h3 class="font-display text-2xl sm:text-3xl tracking-[0.08em] uppercase text-ivory mt-1.5 leading-tight">
                 ${escapeHtml(product.name)}
@@ -948,15 +1227,71 @@
           </div>
 
           ${
-            product.description
-              ? `<p class="text-sm text-sand leading-[1.8] font-light mb-6">${escapeHtml(product.description)}</p>`
+            moods.length > 0
+              ? `<div class="flex flex-wrap gap-1.5 mb-4">
+                   ${moods.map((m) => `<span class="mood-chip px-2.5 py-1 rounded-full text-[10px] uppercase">${escapeHtml(m)}</span>`).join('')}
+                 </div>`
               : ''
           }
 
           ${
+            product.description
+              ? `<p class="text-sm text-sand leading-[1.75] font-light mb-5">${escapeHtml(product.description)}</p>`
+              : ''
+          }
+
+          ${
+            variants.length > 1
+              ? `
+                <div class="mb-5">
+                  <p class="text-[10px] tracking-[0.24em] uppercase text-sand/80 mb-2">Choose Bottle Size</p>
+                  <div class="flex flex-wrap gap-2" id="detailSizeGroup">
+                    ${variants
+                      .map(
+                        (v, i) => `
+                          <button
+                            type="button"
+                            data-detail-size="${i}"
+                            class="size-pill ${i === activeIdx ? 'active' : ''} px-3.5 py-1.5 rounded-full text-xs font-medium tabular-nums cursor-pointer"
+                          >
+                            ${escapeHtml(v.size)} &bull; ${formatBDT(v.price)}
+                          </button>
+                        `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `
+              : ''
+          }
+
+          <!-- Longevity & Projection Strength Meters -->
+          <div class="rounded-2xl border border-gold/18 bg-obsidian/55 p-4 space-y-3 mb-4">
+            <p class="text-[10px] tracking-[0.28em] uppercase text-goldLight">Performance Profile</p>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span class="text-sand uppercase tracking-wider">Longevity</span>
+                <span class="text-ivory font-medium">${escapeHtml(product.longevityText || `${product.longevityScore || 8}/10`)}</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill detail-perf-bar" style="width: ${longPct}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span class="text-sand uppercase tracking-wider">Projection</span>
+                <span class="text-ivory font-medium">${escapeHtml(product.projectionText || `${product.projectionScore || 8}/10`)}</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill detail-perf-bar" style="width: ${projPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          ${
             product.topNotes || product.heartNotes || product.baseNotes
               ? `
-                <div class="rounded-2xl border border-gold/18 bg-obsidian/55 p-4 sm:p-5 space-y-3 mb-6">
+                <div class="rounded-2xl border border-gold/18 bg-obsidian/55 p-4 space-y-2.5 mb-5">
                   <p class="text-[10px] tracking-[0.28em] uppercase text-goldLight">Olfactory Pyramid</p>
                   ${
                     product.topNotes
@@ -988,13 +1323,9 @@
           }
 
           <div class="mt-auto pt-4 border-t border-gold/15 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span class="font-display text-2xl sm:text-3xl text-goldLight tabular-nums">${formatBDT(product.price)}</span>
-              ${
-                hasDiscount
-                  ? `<span class="ml-2 text-sm text-sand/55 line-through tabular-nums">${formatBDT(product.compareAtPrice)}</span>`
-                  : ''
-              }
+            <div id="detailPriceWrap">
+              <span id="detailPriceText" class="font-display text-2xl sm:text-3xl text-goldLight tabular-nums">${formatBDT(activeVar.price)}</span>
+              <span id="detailCompareText" class="${hasDiscount ? '' : 'hidden'} ml-2 text-sm text-sand/55 line-through tabular-nums">${hasDiscount ? formatBDT(activeVar.compareAtPrice) : ''}</span>
             </div>
             <button type="button" id="detailAddBtn" class="btn-gold px-7 py-3.5 rounded-full text-xs font-semibold tracking-[0.18em] uppercase cursor-pointer">
               Add to Bag
@@ -1004,13 +1335,38 @@
       </div>
     `;
 
+    $$('[data-detail-size]', $('#detailModalBody')).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeIdx = Number(btn.getAttribute('data-detail-size')) || 0;
+        selectedSizes[product.id] = activeIdx;
+        const v = variants[activeIdx];
+        const disc = v.compareAtPrice && v.compareAtPrice > v.price;
+        $('#detailSizeText').textContent = v.size;
+        $('#detailPriceText').textContent = formatBDT(v.price);
+        const cmpEl = $('#detailCompareText');
+        cmpEl.textContent = disc ? formatBDT(v.compareAtPrice) : '';
+        cmpEl.classList.toggle('hidden', !disc);
+        $$('[data-detail-size]', $('#detailModalBody')).forEach((b) =>
+          b.classList.toggle('active', Number(b.getAttribute('data-detail-size')) === activeIdx)
+        );
+        renderProducts();
+      });
+    });
+
     $('#closeDetailBtn').addEventListener('click', () => closeModal('detailModal'));
     $('#detailAddBtn').addEventListener('click', () => {
-      addToCart(product.id);
+      const v = variants[activeIdx] || variants[0];
+      addToCart(product.id, v.size);
       closeModal('detailModal');
     });
 
     openModal('detailModal');
+    // Trigger smooth bar fill animation after modal paint
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        $$('.detail-perf-bar', $('#detailModalBody')).forEach((bar) => bar.classList.add('animate-in'));
+      });
+    });
   }
 
   /* ---- Owner Studio PIN Logic ---- */
@@ -1083,6 +1439,21 @@
   }
 
   /* ---- Product Add / Edit / Delete Modal ---- */
+  function addVariantEditorRow(variant = {}) {
+    const list = $('#prodVariantsList');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'variant-row grid grid-cols-12 gap-2 items-center';
+    row.innerHTML = `
+      <input type="text" class="luxury-input text-xs col-span-4 var-size" placeholder="e.g., 50ml" value="${escapeHtml(variant.size || '')}" />
+      <input type="number" min="0" inputmode="numeric" class="luxury-input text-xs col-span-4 tabular-nums var-price" placeholder="Price (৳)" value="${variant.price ? escapeHtml(variant.price) : ''}" />
+      <input type="number" min="0" inputmode="numeric" class="luxury-input text-xs col-span-3 tabular-nums var-compare" placeholder="Old ৳" value="${variant.compareAtPrice ? escapeHtml(variant.compareAtPrice) : ''}" />
+      <button type="button" class="col-span-1 h-9 rounded-lg border border-red-400/25 text-red-300 hover:bg-red-500/15 flex items-center justify-center cursor-pointer var-remove" aria-label="Remove size">&times;</button>
+    `;
+    $('.var-remove', row).addEventListener('click', () => row.remove());
+    list.appendChild(row);
+  }
+
   function openProductModal(productId = null, defaultCategory = null) {
     const form = $('#productForm');
     form.reset();
@@ -1092,6 +1463,8 @@
     $('#prodPrice').classList.remove('input-error');
     $('#prodDeleteConfirmWrap').classList.add('hidden');
     $('#prodDeletePromptBtn').classList.remove('hidden');
+    const varList = $('#prodVariantsList');
+    if (varList) varList.innerHTML = '';
 
     if (productId) {
       const p = store.products.find((item) => item.id === productId);
@@ -1106,10 +1479,20 @@
       $('#prodSize').value = p.size || '';
       $('#prodPrice').value = p.price;
       $('#prodComparePrice').value = p.compareAtPrice || '';
+      $('#prodMoods').value = p.moods || '';
+      $('#prodLongevityScore').value = Math.min(10, Math.max(1, Number(p.longevityScore) || 8));
+      $('#prodLongevityScoreVal').textContent = `${$('#prodLongevityScore').value} / 10`;
+      $('#prodLongevityText').value = p.longevityText || '8–10 hrs';
+      $('#prodProjectionScore').value = Math.min(10, Math.max(1, Number(p.projectionScore) || 8));
+      $('#prodProjectionScoreVal').textContent = `${$('#prodProjectionScore').value} / 10`;
+      $('#prodProjectionText').value = p.projectionText || 'Strong';
       $('#prodTopNotes').value = p.topNotes || '';
       $('#prodHeartNotes').value = p.heartNotes || '';
       $('#prodBaseNotes').value = p.baseNotes || '';
       $('#prodDescription').value = p.description || '';
+      if (Array.isArray(p.variants)) {
+        p.variants.forEach((v) => addVariantEditorRow(v));
+      }
       currentProductImage = p.image || '';
       $('#prodImageUrl').value = currentProductImage && !currentProductImage.startsWith('data:') ? currentProductImage : '';
       $('#prodDeleteArea').classList.remove('hidden');
@@ -1122,6 +1505,13 @@
       $('#prodConcentration').value =
         $('#prodCategory').value === 'Pure Attar' ? 'Pure Attar Oil' : '25%± Extrait';
       $('#prodSize').value = $('#prodCategory').value === 'Pure Attar' ? '12ml' : '30ml';
+      $('#prodMoods').value = '';
+      $('#prodLongevityScore').value = 8;
+      $('#prodLongevityScoreVal').textContent = '8 / 10';
+      $('#prodLongevityText').value = '8–10 hrs';
+      $('#prodProjectionScore').value = 8;
+      $('#prodProjectionScoreVal').textContent = '8 / 10';
+      $('#prodProjectionText').value = 'Strong';
       currentProductImage = '';
       $('#prodImageUrl').value = '';
       $('#prodDeleteArea').classList.add('hidden');
@@ -1177,6 +1567,21 @@
     const finalImage = currentProductImage || sanitizeUrl(urlInput, true);
     const compareVal = Number($('#prodComparePrice').value);
 
+    // Collect optional extra size variants
+    const variants = [];
+    $$('#prodVariantsList .variant-row').forEach((row) => {
+      const vSize = $('.var-size', row)?.value.trim() || '';
+      const vPrice = Number($('.var-price', row)?.value);
+      const vCompare = Number($('.var-compare', row)?.value);
+      if (vSize && Number.isFinite(vPrice) && vPrice > 0) {
+        variants.push({
+          size: vSize,
+          price: Math.round(vPrice),
+          compareAtPrice: Number.isFinite(vCompare) && vCompare > 0 ? Math.round(vCompare) : null,
+        });
+      }
+    });
+
     const payload = {
       id: $('#prodId').value || generateId(),
       name,
@@ -1185,6 +1590,12 @@
       size: $('#prodSize').value.trim() || '30ml',
       price: Math.round(priceRaw),
       compareAtPrice: Number.isFinite(compareVal) && compareVal > 0 ? Math.round(compareVal) : null,
+      variants,
+      moods: $('#prodMoods').value.trim(),
+      longevityScore: Math.min(10, Math.max(1, Number($('#prodLongevityScore').value) || 8)),
+      longevityText: $('#prodLongevityText').value.trim(),
+      projectionScore: Math.min(10, Math.max(1, Number($('#prodProjectionScore').value) || 8)),
+      projectionText: $('#prodProjectionText').value.trim(),
       topNotes: $('#prodTopNotes').value.trim(),
       heartNotes: $('#prodHeartNotes').value.trim(),
       baseNotes: $('#prodBaseNotes').value.trim(),
@@ -1288,7 +1699,28 @@
     setVal('#setPriveButtonText', s.priveButtonText, d.priveButtonText);
     setVal('#setFooterTagline', s.footerTagline, d.footerTagline);
 
-    // Contact & Security
+    // Trust Bar
+    $('#setShowTrustBar').checked = s.showTrustBar !== false;
+    setVal('#setTrust1Title', s.trust1Title, d.trust1Title);
+    setVal('#setTrust1Desc', s.trust1Desc, d.trust1Desc);
+    setVal('#setTrust2Title', s.trust2Title, d.trust2Title);
+    setVal('#setTrust2Desc', s.trust2Desc, d.trust2Desc);
+    setVal('#setTrust3Title', s.trust3Title, d.trust3Title);
+    setVal('#setTrust3Desc', s.trust3Desc, d.trust3Desc);
+    setVal('#setTrust4Title', s.trust4Title, d.trust4Title);
+    setVal('#setTrust4Desc', s.trust4Desc, d.trust4Desc);
+
+    // Reviews & FAQ Headings + Visibility
+    $('#setShowReviews').checked = s.showReviews !== false;
+    setVal('#setReviewsLabel', s.reviewsLabel, d.reviewsLabel);
+    setVal('#setReviewsTitle', s.reviewsTitle, d.reviewsTitle);
+    setVal('#setReviewsSubtitle', s.reviewsSubtitle, d.reviewsSubtitle);
+    $('#setShowFaq').checked = s.showFaq !== false;
+    setVal('#setFaqLabel', s.faqLabel, d.faqLabel);
+    setVal('#setFaqTitle', s.faqTitle, d.faqTitle);
+    setVal('#setFaqSubtitle', s.faqSubtitle, d.faqSubtitle);
+
+    // Contact, Free Shipping, Floating WhatsApp, Webhook & Security
     $('#setWhatsapp').value = s.whatsappNumber || '';
     $('#setFbHandle').value = s.facebookHandle || '';
     $('#setFbUrl').value = s.facebookUrl || '';
@@ -1296,7 +1728,15 @@
     $('#setIgUrl').value = s.instagramUrl || '';
     $('#setInsideDhaka').value = s.deliveryInsideDhaka;
     $('#setOutsideDhaka').value = s.deliveryOutsideDhaka;
+    $('#setFreeShipEnabled').checked = s.freeShipEnabled !== false;
+    $('#setFreeShipThreshold').value = s.freeShipThreshold ?? 2000;
+    $('#setShowWaFab').checked = s.showWaFab !== false;
+    setVal('#setWaFabLabel', s.waFabLabel, d.waFabLabel);
+    setVal('#setWaFabMessage', s.waFabMessage, d.waFabMessage);
+    $('#setWebhookEnabled').checked = s.webhookEnabled === true;
+    $('#setWebhookUrl').value = s.webhookUrl || '';
     $('#setPinEnabled').checked = Boolean(s.pinEnabled);
+    $('#setShowNavbarStudio').checked = s.showNavbarStudio === true;
     $('#setNewPin').value = '';
     $('#setConfirmPin').value = '';
     $('#setPinError').classList.add('hidden');
@@ -1308,6 +1748,8 @@
     preview.src = customLogo || './logo.png';
     preview.classList.toggle('logo-custom-blend', Boolean(customLogo));
 
+    renderSettingsReviewsList();
+    renderSettingsFaqList();
     switchSettingsTab(defaultTab);
     updateStorageMeter();
     openModal('settingsModal');
@@ -1415,7 +1857,28 @@
     store.settings.priveButtonText = getText('#setPriveButtonText', d.priveButtonText);
     store.settings.footerTagline = getText('#setFooterTagline', d.footerTagline);
 
-    // Contact & Security
+    // Trust Bar
+    store.settings.showTrustBar = $('#setShowTrustBar').checked;
+    store.settings.trust1Title = getText('#setTrust1Title', d.trust1Title);
+    store.settings.trust1Desc = getText('#setTrust1Desc', d.trust1Desc);
+    store.settings.trust2Title = getText('#setTrust2Title', d.trust2Title);
+    store.settings.trust2Desc = getText('#setTrust2Desc', d.trust2Desc);
+    store.settings.trust3Title = getText('#setTrust3Title', d.trust3Title);
+    store.settings.trust3Desc = getText('#setTrust3Desc', d.trust3Desc);
+    store.settings.trust4Title = getText('#setTrust4Title', d.trust4Title);
+    store.settings.trust4Desc = getText('#setTrust4Desc', d.trust4Desc);
+
+    // Reviews & FAQ Headings + Visibility
+    store.settings.showReviews = $('#setShowReviews').checked;
+    store.settings.reviewsLabel = getText('#setReviewsLabel', d.reviewsLabel);
+    store.settings.reviewsTitle = getText('#setReviewsTitle', d.reviewsTitle);
+    store.settings.reviewsSubtitle = getText('#setReviewsSubtitle', d.reviewsSubtitle);
+    store.settings.showFaq = $('#setShowFaq').checked;
+    store.settings.faqLabel = getText('#setFaqLabel', d.faqLabel);
+    store.settings.faqTitle = getText('#setFaqTitle', d.faqTitle);
+    store.settings.faqSubtitle = getText('#setFaqSubtitle', d.faqSubtitle);
+
+    // Contact, Free Shipping, Floating WhatsApp, Webhook & Security
     store.settings.whatsappNumber = $('#setWhatsapp').value.replace(/\D/g, '') || '8801XXXXXXXXX';
     store.settings.facebookHandle = $('#setFbHandle').value.trim() || 'al naqwa';
     store.settings.facebookUrl = sanitizeUrl($('#setFbUrl').value.trim(), false);
@@ -1423,14 +1886,394 @@
     store.settings.instagramUrl = sanitizeUrl($('#setIgUrl').value.trim(), false);
     store.settings.deliveryInsideDhaka = Math.max(0, Math.round(Number($('#setInsideDhaka').value) || 0));
     store.settings.deliveryOutsideDhaka = Math.max(0, Math.round(Number($('#setOutsideDhaka').value) || 0));
+    store.settings.freeShipEnabled = $('#setFreeShipEnabled').checked;
+    store.settings.freeShipThreshold = Math.max(0, Math.round(Number($('#setFreeShipThreshold').value) || 0));
+    store.settings.showWaFab = $('#setShowWaFab').checked;
+    store.settings.waFabLabel = getText('#setWaFabLabel', d.waFabLabel);
+    store.settings.waFabMessage = getText('#setWaFabMessage', d.waFabMessage);
+    store.settings.webhookEnabled = $('#setWebhookEnabled').checked;
+    store.settings.webhookUrl = sanitizeUrl($('#setWebhookUrl').value.trim(), true);
     store.settings.pinEnabled = $('#setPinEnabled').checked;
+    store.settings.showNavbarStudio = $('#setShowNavbarStudio').checked;
 
+    store.version = 5;
     if (!saveStore()) return;
     applyBrandSettings();
-    renderProducts();
+    applyOwnerModeUI();
     renderCart();
     closeModal('settingsModal');
     showToast('Store settings saved', 'success');
+  }
+
+  /* ---- Verified Customer Reviews (CRUD + Render) ---- */
+  function renderReviews() {
+    const container = $('#reviewsContainer');
+    const ownerBar = $('#reviewsOwnerBar');
+    const countText = $('#reviewsCountText');
+    if (!container) return;
+
+    const reviews = Array.isArray(store.reviews) ? store.reviews : [];
+    if (ownerBar) {
+      ownerBar.classList.toggle('hidden', !ownerUnlocked || reviews.length === 0);
+      if (countText) {
+        countText.textContent = `${reviews.length} customer review${reviews.length === 1 ? '' : 's'}${
+          store.settings.showReviews === false ? ' (hidden from visitors)' : ''
+        }`;
+      }
+    }
+
+    if (reviews.length === 0) {
+      const logo = getLogoSrc('crest');
+      const logoCls = logo.isCustom ? 'logo-custom-blend' : 'logo-blend';
+      container.innerHTML = `
+        <div class="velvet-surface rounded-3xl border border-gold/20 max-w-xl mx-auto p-9 sm:p-11 text-center">
+          <img src="${escapeHtml(logo.src)}" alt="Al Naqwa" class="w-16 h-auto mx-auto mb-4 opacity-70 ${logoCls}" />
+          ${
+            ownerUnlocked
+              ? `
+                <h3 class="font-display text-lg tracking-[0.1em] uppercase text-ivory mb-2">Add Real Customer Reviews</h3>
+                <p class="text-xs text-sand font-light max-w-sm mx-auto mb-6">Share verified feedback and bottle photos from Facebook, WhatsApp, or Instagram to build buyer trust.</p>
+                <button type="button" id="emptyAddReviewBtn" class="btn-gold px-6 py-2.5 rounded-full text-[11px] font-semibold tracking-[0.16em] uppercase cursor-pointer">
+                  + Add Your First Review
+                </button>
+              `
+              : `
+                <h3 class="font-display text-lg tracking-[0.1em] uppercase text-ivory mb-2">Pioneer Reviews Coming Soon</h3>
+                <p class="text-xs text-sand font-light max-w-sm mx-auto">Be among the first to experience Al Naqwa 25%&plusmn; extrait de parfum and share your impression with our community.</p>
+              `
+          }
+        </div>
+      `;
+      const btn = $('#emptyAddReviewBtn');
+      if (btn) btn.addEventListener('click', () => openReviewModal());
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${reviews
+          .map((r, idx) => {
+            const stars = Array.from({ length: 5 }, (_, sIdx) =>
+              sIdx < (Number(r.rating) || 5)
+                ? '<span class="star-filled">&#9733;</span>'
+                : '<span class="text-sand/30">&#9733;</span>'
+            ).join('');
+            const safePhoto = sanitizeUrl(r.photo || '', true);
+            const delayCls = idx % 3 === 1 ? 'reveal-delay-1' : idx % 3 === 2 ? 'reveal-delay-2' : '';
+            return `
+              <article class="review-card rounded-2xl p-6 sm:p-7 flex flex-col reveal ${delayCls} visible">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div class="text-base tracking-wider leading-none" aria-label="${r.rating} out of 5 stars">${stars}</div>
+                  <span class="text-[9px] tracking-[0.2em] uppercase text-goldLight/80 border border-gold/25 bg-gold/10 px-2.5 py-0.5 rounded-full">Verified</span>
+                </div>
+                <p class="font-editorial italic text-[17px] text-ivory/95 leading-[1.65] flex-1">
+                  &ldquo;${escapeHtml(r.text)}&rdquo;
+                </p>
+                ${
+                  safePhoto
+                    ? `<img src="${escapeHtml(safePhoto)}" alt="Review photo by ${escapeHtml(r.name)}" loading="lazy" class="mt-4 h-36 w-full object-cover rounded-xl border border-gold/18" />`
+                    : ''
+                }
+                <div class="gold-divider my-4"></div>
+                <div class="flex items-end justify-between gap-2">
+                  <div>
+                    <p class="font-display text-xs tracking-[0.12em] uppercase text-goldLight font-medium">${escapeHtml(r.name)}</p>
+                    <p class="text-[11px] text-sand mt-0.5">${[r.area, r.product].filter(Boolean).map(escapeHtml).join(' · ') || 'Al Naqwa Client'}</p>
+                  </div>
+                  ${
+                    ownerUnlocked
+                      ? `<div class="flex items-center gap-1.5 shrink-0">
+                           <button type="button" data-edit-rev="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-gold/25 text-[10px] uppercase text-goldLight hover:bg-gold/10 cursor-pointer">Edit</button>
+                           <button type="button" data-del-rev="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-red-400/25 text-[10px] uppercase text-red-300 hover:bg-red-500/15 cursor-pointer">Del</button>
+                         </div>`
+                      : ''
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    $$('[data-edit-rev]', container).forEach((b) =>
+      b.addEventListener('click', () => openReviewModal(b.getAttribute('data-edit-rev')))
+    );
+    $$('[data-del-rev]', container).forEach((b) =>
+      b.addEventListener('click', () => deleteReview(b.getAttribute('data-del-rev')))
+    );
+  }
+
+  function setReviewStarUI(rating) {
+    const val = Math.min(5, Math.max(1, Math.round(Number(rating) || 5)));
+    $('#revRating').value = String(val);
+    $$('#revStarsPicker .star-pick').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-star')) <= val);
+    });
+  }
+
+  function renderReviewPhotoPreview() {
+    const box = $('#revPhotoPreview');
+    if (!box) return;
+    const safe = sanitizeUrl(currentReviewPhoto, true);
+    if (!safe) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <img src="${escapeHtml(safe)}" alt="Review preview" class="w-14 h-14 rounded-lg object-cover border border-gold/25" />
+      <button type="button" id="clearRevPhotoBtn" class="text-[11px] text-red-400 hover:underline cursor-pointer">Remove photo</button>
+    `;
+    $('#clearRevPhotoBtn').addEventListener('click', () => {
+      currentReviewPhoto = '';
+      $('#revPhotoUrl').value = '';
+      renderReviewPhotoPreview();
+    });
+  }
+
+  function openReviewModal(reviewId = null) {
+    $('#reviewForm').reset();
+    if (reviewId) {
+      const r = store.reviews.find((it) => it.id === reviewId);
+      if (!r) return;
+      $('#reviewModalTitle').textContent = 'Edit Review';
+      $('#revId').value = r.id;
+      $('#revName').value = r.name;
+      $('#revArea').value = r.area || '';
+      $('#revProduct').value = r.product || '';
+      $('#revText').value = r.text;
+      setReviewStarUI(r.rating || 5);
+      currentReviewPhoto = r.photo || '';
+      $('#revPhotoUrl').value = currentReviewPhoto && !currentReviewPhoto.startsWith('data:') ? currentReviewPhoto : '';
+    } else {
+      $('#reviewModalTitle').textContent = 'Add Review';
+      $('#revId').value = '';
+      setReviewStarUI(5);
+      currentReviewPhoto = '';
+      $('#revPhotoUrl').value = '';
+    }
+    renderReviewPhotoPreview();
+    openModal('reviewModal');
+  }
+
+  function handleSaveReview(e) {
+    e.preventDefault();
+    const name = $('#revName').value.trim();
+    const text = $('#revText').value.trim();
+    if (!name || !text) {
+      showToast('Please enter customer name and review quote.', 'error');
+      return;
+    }
+    const urlInput = $('#revPhotoUrl').value.trim();
+    const finalPhoto = currentReviewPhoto || sanitizeUrl(urlInput, true);
+    const payload = {
+      id: $('#revId').value || 'rev-' + generateId(),
+      name,
+      area: $('#revArea').value.trim(),
+      product: $('#revProduct').value.trim(),
+      rating: Math.min(5, Math.max(1, Number($('#revRating').value) || 5)),
+      text,
+      photo: sanitizeUrl(finalPhoto, true),
+    };
+    const idx = store.reviews.findIndex((r) => r.id === payload.id);
+    if (idx >= 0) store.reviews[idx] = payload;
+    else store.reviews.unshift(payload);
+
+    if (!saveStore()) return;
+    closeModal('reviewModal');
+    renderReviews();
+    renderSettingsReviewsList();
+    showToast(idx >= 0 ? 'Review updated' : 'Review added', 'success');
+  }
+
+  function deleteReview(id) {
+    store.reviews = store.reviews.filter((r) => r.id !== id);
+    saveStore();
+    renderReviews();
+    renderSettingsReviewsList();
+    showToast('Review removed');
+  }
+
+  function renderSettingsReviewsList() {
+    const el = $('#settingsReviewsList');
+    if (!el) return;
+    if (!store.reviews.length) {
+      el.innerHTML = `<p class="text-[11px] text-sand/70 py-2">No reviews added yet. Tap &ldquo;+ Add Review&rdquo; above to add real buyer feedback.</p>`;
+      return;
+    }
+    el.innerHTML = store.reviews
+      .map(
+        (r) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-gold/15 bg-espresso/45 text-xs">
+            <div class="min-w-0">
+              <p class="text-ivory font-medium truncate">${escapeHtml(r.name)} <span class="text-goldLight ml-1">${'★'.repeat(r.rating || 5)}</span></p>
+              <p class="text-[11px] text-sand truncate">${escapeHtml(r.text)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-s-edit-rev="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-gold/25 text-[10px] text-goldLight cursor-pointer">Edit</button>
+              <button type="button" data-s-del-rev="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-red-400/25 text-[10px] text-red-300 cursor-pointer">Del</button>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+    $$('[data-s-edit-rev]', el).forEach((b) =>
+      b.addEventListener('click', () => openReviewModal(b.getAttribute('data-s-edit-rev')))
+    );
+    $$('[data-s-del-rev]', el).forEach((b) =>
+      b.addEventListener('click', () => deleteReview(b.getAttribute('data-s-del-rev')))
+    );
+  }
+
+  /* ---- Luxury FAQ Accordion (CRUD + Render) ---- */
+  function renderFaqs() {
+    const container = $('#faqContainer');
+    const ownerBar = $('#faqOwnerBar');
+    const countText = $('#faqCountText');
+    if (!container) return;
+
+    const faqs = Array.isArray(store.faqs) ? store.faqs : [];
+    if (ownerBar) {
+      ownerBar.classList.toggle('hidden', !ownerUnlocked);
+      if (countText) {
+        countText.textContent = `${faqs.length} FAQ item${faqs.length === 1 ? '' : 's'}${
+          store.settings.showFaq === false ? ' (hidden from visitors)' : ''
+        }`;
+      }
+    }
+
+    if (!faqs.length) {
+      container.innerHTML = `<p class="text-center text-xs text-sand/70 py-6">No FAQ questions yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = faqs
+      .map(
+        (f, i) => `
+          <div class="faq-item rounded-2xl overflow-hidden ${i === 0 ? 'open' : ''}" data-faq-item="${escapeHtml(f.id)}">
+            <button
+              type="button"
+              class="w-full px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
+              data-faq-toggle="${escapeHtml(f.id)}"
+              aria-expanded="${i === 0 ? 'true' : 'false'}"
+            >
+              <span class="font-display text-sm sm:text-base tracking-[0.06em] text-ivory leading-snug">${escapeHtml(f.question)}</span>
+              <span class="faq-icon text-gold text-xl font-light leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer-wrap">
+              <div class="faq-answer-inner">
+                <div class="px-5 sm:px-6 pb-5 pt-0 text-sm text-sand leading-[1.8] font-light border-t border-gold/10 mt-1 pt-3.5">
+                  ${escapeHtml(f.answer)}
+                  ${
+                    ownerUnlocked
+                      ? `<div class="mt-4 flex items-center gap-2">
+                           <button type="button" data-edit-faq="${escapeHtml(f.id)}" class="px-3 py-1 rounded-lg border border-gold/25 text-[10px] uppercase text-goldLight hover:bg-gold/10 cursor-pointer">Edit</button>
+                           <button type="button" data-del-faq="${escapeHtml(f.id)}" class="px-3 py-1 rounded-lg border border-red-400/25 text-[10px] uppercase text-red-300 hover:bg-red-500/15 cursor-pointer">Delete</button>
+                         </div>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+
+    $$('[data-faq-toggle]', container).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const isOpen = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+
+    $$('[data-edit-faq]', container).forEach((b) =>
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFaqModal(b.getAttribute('data-edit-faq'));
+      })
+    );
+    $$('[data-del-faq]', container).forEach((b) =>
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteFaq(b.getAttribute('data-del-faq'));
+      })
+    );
+  }
+
+  function openFaqModal(faqId = null) {
+    $('#faqForm').reset();
+    if (faqId) {
+      const f = store.faqs.find((it) => it.id === faqId);
+      if (!f) return;
+      $('#faqModalTitle').textContent = 'Edit FAQ';
+      $('#faqId').value = f.id;
+      $('#faqQuestion').value = f.question;
+      $('#faqAnswer').value = f.answer;
+    } else {
+      $('#faqModalTitle').textContent = 'Add FAQ';
+      $('#faqId').value = '';
+    }
+    openModal('faqModal');
+  }
+
+  function handleSaveFaq(e) {
+    e.preventDefault();
+    const question = $('#faqQuestion').value.trim();
+    const answer = $('#faqAnswer').value.trim();
+    if (!question || !answer) {
+      showToast('Please enter both question and answer.', 'error');
+      return;
+    }
+    const payload = { id: $('#faqId').value || 'faq-' + generateId(), question, answer };
+    const idx = store.faqs.findIndex((f) => f.id === payload.id);
+    if (idx >= 0) store.faqs[idx] = payload;
+    else store.faqs.push(payload);
+
+    if (!saveStore()) return;
+    closeModal('faqModal');
+    renderFaqs();
+    renderSettingsFaqList();
+    showToast(idx >= 0 ? 'FAQ updated' : 'FAQ added', 'success');
+  }
+
+  function deleteFaq(id) {
+    store.faqs = store.faqs.filter((f) => f.id !== id);
+    saveStore();
+    renderFaqs();
+    renderSettingsFaqList();
+    showToast('FAQ removed');
+  }
+
+  function renderSettingsFaqList() {
+    const el = $('#settingsFaqList');
+    if (!el) return;
+    if (!store.faqs.length) {
+      el.innerHTML = `<p class="text-[11px] text-sand/70 py-2">No FAQ items added yet.</p>`;
+      return;
+    }
+    el.innerHTML = store.faqs
+      .map(
+        (f) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-gold/15 bg-espresso/45 text-xs">
+            <p class="text-ivory font-medium truncate min-w-0">${escapeHtml(f.question)}</p>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-s-edit-faq="${escapeHtml(f.id)}" class="px-2.5 py-1 rounded-lg border border-gold/25 text-[10px] text-goldLight cursor-pointer">Edit</button>
+              <button type="button" data-s-del-faq="${escapeHtml(f.id)}" class="px-2.5 py-1 rounded-lg border border-red-400/25 text-[10px] text-red-300 cursor-pointer">Del</button>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+    $$('[data-s-edit-faq]', el).forEach((b) =>
+      b.addEventListener('click', () => openFaqModal(b.getAttribute('data-s-edit-faq')))
+    );
+    $$('[data-s-del-faq]', el).forEach((b) =>
+      b.addEventListener('click', () => deleteFaq(b.getAttribute('data-s-del-faq')))
+    );
   }
 
   function buildPublishJson() {
@@ -1503,24 +2346,44 @@
     }, 280);
   }
 
-  function addToCart(productId) {
+  function getCartItemPrice(item) {
+    const p = store.products.find((pr) => pr.id === item.productId);
+    if (!p) return 0;
+    const variants = getProductVariants(p);
+    const v = variants.find((vr) => vr.size === item.size) || variants[0];
+    return v ? v.price : 0;
+  }
+
+  function addToCart(productId, selectedSize = null) {
     const product = store.products.find((p) => p.id === productId);
     if (!product) return;
-    const existing = cart.find((item) => item.productId === productId);
+    const variants = getProductVariants(product);
+    const matched = selectedSize
+      ? variants.find((v) => v.size === selectedSize)
+      : getActiveVariant(product);
+    const size = matched ? matched.size : variants[0].size;
+
+    const existing = cart.find((item) => item.productId === productId && item.size === size);
     if (existing) {
       existing.qty += 1;
     } else {
-      cart.push({ productId, qty: 1 });
+      cart.push({ productId, size, qty: 1 });
     }
     saveCart();
     renderCart();
+    // Play crisp badge bump micro-animation
+    const badge = $('#cartBadge');
+    if (badge) {
+      badge.classList.remove('badge-bump');
+      void badge.offsetWidth;
+      badge.classList.add('badge-bump');
+    }
     openCart();
-    showToast(`Added "${product.name}" to bag`, 'success');
+    showToast(`Added "${product.name}" (${size}) to bag`, 'success');
   }
 
-  function updateCartQty(productId, delta) {
-    const idx = cart.findIndex((item) => item.productId === productId);
-    if (idx < 0) return;
+  function updateCartQty(idx, delta) {
+    if (idx < 0 || idx >= cart.length) return;
     cart[idx].qty += delta;
     if (cart[idx].qty <= 0) {
       cart.splice(idx, 1);
@@ -1530,17 +2393,22 @@
   }
 
   function getCartTotals() {
-    const subtotal = cart.reduce((sum, item) => {
-      const p = store.products.find((pr) => pr.id === item.productId);
-      return sum + (p ? p.price * item.qty : 0);
-    }, 0);
-    const deliveryFee =
+    const subtotal = cart.reduce((sum, item) => sum + getCartItemPrice(item) * item.qty, 0);
+    const freeEnabled = store.settings.freeShipEnabled !== false;
+    const threshold = Math.max(0, Number(store.settings.freeShipThreshold) || 0);
+    const unlockedFreeInside = freeEnabled && threshold > 0 && subtotal >= threshold;
+    const baseDelivery =
       deliveryZone === 'inside'
         ? Number(store.settings.deliveryInsideDhaka) || 0
         : Number(store.settings.deliveryOutsideDhaka) || 0;
+    const deliveryFee = deliveryZone === 'inside' && unlockedFreeInside ? 0 : baseDelivery;
     return {
       subtotal,
       deliveryFee,
+      baseDelivery,
+      unlockedFreeInside,
+      freeEnabled,
+      threshold,
       grandTotal: subtotal + deliveryFee,
       totalCount: cart.reduce((sum, item) => sum + item.qty, 0),
     };
@@ -1552,14 +2420,43 @@
     const footerActions = $('#cartFooterActions');
     const badge = $('#cartBadge');
 
-    const { subtotal, deliveryFee, grandTotal, totalCount } = getCartTotals();
+    const { subtotal, deliveryFee, unlockedFreeInside, freeEnabled, threshold, grandTotal, totalCount } =
+      getCartTotals();
     badge.textContent = String(totalCount);
 
     // Sync zone selector buttons
     $('#zoneInsideBtn').classList.toggle('active', deliveryZone === 'inside');
     $('#zoneOutsideBtn').classList.toggle('active', deliveryZone === 'outside');
-    $('#zoneInsideFeeLabel').textContent = formatBDT(store.settings.deliveryInsideDhaka);
+    $('#zoneInsideFeeLabel').textContent = unlockedFreeInside
+      ? 'FREE'
+      : formatBDT(store.settings.deliveryInsideDhaka);
     $('#zoneOutsideFeeLabel').textContent = formatBDT(store.settings.deliveryOutsideDhaka);
+
+    // Free Delivery Progress Bar
+    const freeBox = $('#freeShipBox');
+    if (freeBox) {
+      if (!freeEnabled || threshold <= 0) {
+        freeBox.classList.add('hidden');
+      } else {
+        freeBox.classList.remove('hidden');
+        const pct = Math.min(100, Math.round((subtotal / threshold) * 100));
+        const fill = $('#freeShipFill');
+        const msg = $('#freeShipMessage');
+        const fsBadge = $('#freeShipBadge');
+        if (fill) {
+          fill.style.width = `${pct}%`;
+          fill.classList.toggle('unlocked', unlockedFreeInside);
+        }
+        if (unlockedFreeInside) {
+          if (msg) msg.textContent = 'FREE Delivery Inside Dhaka unlocked!';
+          if (fsBadge) fsBadge.textContent = 'Unlocked';
+        } else {
+          const remaining = Math.max(0, threshold - subtotal);
+          if (msg) msg.textContent = `Add ${formatBDT(remaining)} more for FREE Dhaka delivery`;
+          if (fsBadge) fsBadge.textContent = `${pct}%`;
+        }
+      }
+    }
 
     if (cart.length === 0) {
       const logo = getLogoSrc('crest');
@@ -1590,9 +2487,10 @@
     const logoCls = logo.isCustom ? 'logo-custom-blend' : 'logo-blend';
 
     itemsEl.innerHTML = cart
-      .map((item) => {
+      .map((item, idx) => {
         const p = store.products.find((pr) => pr.id === item.productId);
         if (!p) return '';
+        const unitPrice = getCartItemPrice(item);
         const safeImg = sanitizeUrl(p.image, true);
         return `
           <div class="flex gap-3.5 p-3 rounded-2xl border border-gold/18 bg-espresso/55">
@@ -1607,11 +2505,11 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h4 class="font-display text-sm tracking-[0.06em] uppercase text-ivory truncate">${escapeHtml(p.name)}</h4>
-                  <p class="text-[11px] text-sand mt-0.5">${escapeHtml(p.size)} &bull; ${escapeHtml(p.concentration)}</p>
+                  <p class="text-[11px] text-sand mt-0.5">${escapeHtml(item.size || p.size)} &bull; ${escapeHtml(p.concentration)}</p>
                 </div>
                 <button
                   type="button"
-                  data-cart-remove="${escapeHtml(p.id)}"
+                  data-cart-remove-idx="${idx}"
                   class="text-sand/60 hover:text-red-400 transition-colors p-0.5 cursor-pointer"
                   aria-label="Remove ${escapeHtml(p.name)}"
                 >
@@ -1620,11 +2518,11 @@
               </div>
               <div class="flex items-center justify-between gap-2 mt-2">
                 <div class="inline-flex items-center rounded-full border border-gold/25 bg-obsidian/70">
-                  <button type="button" data-cart-dec="${escapeHtml(p.id)}" class="w-7 h-7 flex items-center justify-center text-sand hover:text-goldLight cursor-pointer" aria-label="Decrease quantity">&minus;</button>
+                  <button type="button" data-cart-dec-idx="${idx}" class="w-7 h-7 flex items-center justify-center text-sand hover:text-goldLight cursor-pointer" aria-label="Decrease quantity">&minus;</button>
                   <span class="px-2 text-xs text-ivory tabular-nums">${item.qty}</span>
-                  <button type="button" data-cart-inc="${escapeHtml(p.id)}" class="w-7 h-7 flex items-center justify-center text-sand hover:text-goldLight cursor-pointer" aria-label="Increase quantity">+</button>
+                  <button type="button" data-cart-inc-idx="${idx}" class="w-7 h-7 flex items-center justify-center text-sand hover:text-goldLight cursor-pointer" aria-label="Increase quantity">+</button>
                 </div>
-                <span class="text-sm font-semibold text-goldLight tabular-nums">${formatBDT(p.price * item.qty)}</span>
+                <span class="text-sm font-semibold text-goldLight tabular-nums">${formatBDT(unitPrice * item.qty)}</span>
               </div>
             </div>
           </div>
@@ -1632,17 +2530,17 @@
       })
       .join('');
 
-    // Bind qty & remove controls
-    $$('[data-cart-inc]', itemsEl).forEach((btn) =>
-      btn.addEventListener('click', () => updateCartQty(btn.getAttribute('data-cart-inc'), 1))
+    // Bind qty & remove controls by index (handles multiple sizes of same perfume)
+    $$('[data-cart-inc-idx]', itemsEl).forEach((btn) =>
+      btn.addEventListener('click', () => updateCartQty(Number(btn.getAttribute('data-cart-inc-idx')), 1))
     );
-    $$('[data-cart-dec]', itemsEl).forEach((btn) =>
-      btn.addEventListener('click', () => updateCartQty(btn.getAttribute('data-cart-dec'), -1))
+    $$('[data-cart-dec-idx]', itemsEl).forEach((btn) =>
+      btn.addEventListener('click', () => updateCartQty(Number(btn.getAttribute('data-cart-dec-idx')), -1))
     );
-    $$('[data-cart-remove]', itemsEl).forEach((btn) =>
+    $$('[data-cart-remove-idx]', itemsEl).forEach((btn) =>
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-cart-remove');
-        cart = cart.filter((it) => it.productId !== id);
+        const idx = Number(btn.getAttribute('data-cart-remove-idx'));
+        cart.splice(idx, 1);
         saveCart();
         renderCart();
       })
@@ -1650,8 +2548,12 @@
 
     $('#cartSubtotalText').textContent = formatBDT(subtotal);
     $('#cartDeliveryLabel').textContent =
-      deliveryZone === 'inside' ? 'Delivery (Inside Dhaka)' : 'Delivery (Outside Dhaka)';
-    $('#cartDeliveryText').textContent = formatBDT(deliveryFee);
+      deliveryZone === 'inside'
+        ? unlockedFreeInside
+          ? 'Delivery (Inside Dhaka — FREE)'
+          : 'Delivery (Inside Dhaka)'
+        : 'Delivery (Outside Dhaka)';
+    $('#cartDeliveryText').textContent = deliveryFee === 0 ? 'FREE' : formatBDT(deliveryFee);
     $('#cartGrandTotalText').textContent = formatBDT(grandTotal);
 
     checkoutSec.classList.remove('hidden');
@@ -1717,16 +2619,19 @@
       'AL NAQWA FRAGRANCES (النقوة)',
       'New Cash on Delivery (COD) Order',
       '────────────────────────',
-      ...cart.map((item, idx) => {
-        const p = store.products.find((pr) => pr.id === item.productId);
-        if (!p) return '';
-        return `${idx + 1}. ${p.name} (${p.size}, ${p.concentration}) × ${item.qty} = ${formatBDT(
-          p.price * item.qty
-        )}`;
-      }).filter(Boolean),
+      ...cart
+        .map((item, idx) => {
+          const p = store.products.find((pr) => pr.id === item.productId);
+          if (!p) return '';
+          const unitPrice = getCartItemPrice(item);
+          return `${idx + 1}. ${p.name} (${item.size || p.size}, ${p.concentration}) × ${item.qty} = ${formatBDT(
+            unitPrice * item.qty
+          )}`;
+        })
+        .filter(Boolean),
       '────────────────────────',
       `Subtotal: ${formatBDT(subtotal)}`,
-      `Delivery (${zoneLabel}): ${formatBDT(deliveryFee)}`,
+      `Delivery (${zoneLabel}): ${deliveryFee === 0 ? 'FREE' : formatBDT(deliveryFee)}`,
       `Grand Total (COD): ${formatBDT(grandTotal)}`,
       '',
       'Customer Details:',
@@ -1740,12 +2645,84 @@
     return lines.join('\n');
   }
 
+  function buildOrderWebhookPayload(customer, channel) {
+    const { subtotal, deliveryFee, grandTotal } = getCartTotals();
+    const zoneLabel = deliveryZone === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka';
+    return {
+      source: 'Al Naqwa Fragrances Storefront',
+      timestamp: new Date().toISOString(),
+      channel,
+      name: customer.name,
+      phone: customer.phone,
+      address: customer.address,
+      zone: zoneLabel,
+      note: customer.note || '',
+      subtotal,
+      deliveryFee,
+      grandTotal,
+      items: cart
+        .map((item) => {
+          const p = store.products.find((pr) => pr.id === item.productId);
+          if (!p) return null;
+          return {
+            name: p.name,
+            size: item.size || p.size,
+            concentration: p.concentration,
+            qty: item.qty,
+            unitPrice: getCartItemPrice(item),
+          };
+        })
+        .filter(Boolean),
+    };
+  }
+
+  function sendOrderWebhook(payload, forceUrl = null) {
+    const enabled = forceUrl ? true : store.settings.webhookEnabled === true;
+    const url = sanitizeUrl(forceUrl || store.settings.webhookUrl || '', true);
+    if (!enabled || !url) return;
+
+    const isAppsScript = /script\.google\.com/i.test(url);
+    try {
+      fetch(url, {
+        method: 'POST',
+        mode: isAppsScript ? 'no-cors' : 'cors',
+        headers: isAppsScript
+          ? { 'Content-Type': 'text/plain;charset=utf-8' }
+          : { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {
+        // Silent fire-and-forget so checkout is never blocked
+      });
+    } catch {
+      // Ignore
+    }
+  }
+
+  function handleWaFabClick() {
+    const message =
+      store.settings.waFabMessage ||
+      'Assalamu Alaikum! I need help choosing a fragrance from Al Naqwa.';
+    const waDigits = String(store.settings.whatsappNumber || '').replace(/\D/g, '');
+    if (!waDigits || waDigits.length < 11) {
+      openCopyFallbackModal(
+        'WhatsApp Number Not Set Yet',
+        'Set your real WhatsApp number in Owner Studio → Settings → Contact & Delivery so customers can message you directly. Greeting preview:',
+        message
+      );
+      return;
+    }
+    window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  }
+
   function handleWhatsappCheckout() {
     if (cart.length === 0) return;
     const customer = validateCodForm();
     if (!customer) return;
 
     const summary = buildOrderSummary(customer);
+    sendOrderWebhook(buildOrderWebhookPayload(customer, 'WhatsApp'));
+
     const waDigits = String(store.settings.whatsappNumber || '').replace(/\D/g, '');
     if (!waDigits || waDigits.length < 11) {
       openCopyFallbackModal(
@@ -1767,6 +2744,8 @@
     if (!customer) return;
 
     const summary = buildOrderSummary(customer);
+    sendOrderWebhook(buildOrderWebhookPayload(customer, 'Messenger'));
+
     const copied = await copyText(
       summary,
       'Order Summary Ready',
@@ -1842,16 +2821,24 @@
     });
   }
 
-  /* ---- Scroll Reveal & Navbar Scrolled State ---- */
+  /* ---- Scroll Reveal, Progress Bar & Navbar Scrolled State ---- */
   function initScrollEffects() {
     const header = $('#siteHeader');
+    const progressBar = $('#scrollProgressBar');
     const onScroll = () => {
-      header.classList.toggle('scrolled', window.scrollY > 36);
+      const y = window.scrollY;
+      header.classList.toggle('scrolled', y > 36);
+      if (progressBar) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+        progressBar.style.width = `${pct.toFixed(2)}%`;
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
-    const reveals = $$('.reveal');
+    const reveals = $$('.reveal, .reveal-scale');
     if ('IntersectionObserver' in window) {
       revealObserver = new IntersectionObserver(
         (entries) => {
@@ -1862,7 +2849,7 @@
             }
           });
         },
-        { threshold: 0.12 }
+        { threshold: 0.1 }
       );
       reveals.forEach((el) => revealObserver.observe(el));
     } else {
@@ -1873,11 +2860,18 @@
   /* ---- Cinematic 1.2s Preloader ---- */
   function initPreloader() {
     const preloader = $('#preloader');
-    if (!preloader) return;
+    const triggerHeroReady = () => {
+      document.documentElement.classList.add('page-ready');
+    };
+    if (!preloader) {
+      triggerHeroReady();
+      return;
+    }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const delay = reduced ? 120 : 1200;
     const hide = () => {
       preloader.classList.add('preloader-hidden');
+      triggerHeroReady();
       setTimeout(() => preloader.remove(), 520);
     };
     setTimeout(hide, delay);
@@ -1978,6 +2972,8 @@
 
       if (e.key === 'Escape') {
         if (!$('#copyFallbackModal').classList.contains('hidden')) return closeModal('copyFallbackModal');
+        if (!$('#reviewModal').classList.contains('hidden')) return closeModal('reviewModal');
+        if (!$('#faqModal').classList.contains('hidden')) return closeModal('faqModal');
         if (!$('#productModal').classList.contains('hidden')) return closeModal('productModal');
         if (!$('#settingsModal').classList.contains('hidden')) return closeModal('settingsModal');
         if (!$('#detailModal').classList.contains('hidden')) return closeModal('detailModal');
@@ -1989,8 +2985,9 @@
     $$('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
     });
-    ['pinModal', 'productModal', 'settingsModal', 'detailModal', 'copyFallbackModal'].forEach((id) => {
+    ['pinModal', 'productModal', 'settingsModal', 'detailModal', 'copyFallbackModal', 'reviewModal', 'faqModal'].forEach((id) => {
       const el = document.getElementById(id);
+      if (!el) return;
       el.addEventListener('click', (e) => {
         if (e.target === el) closeModal(id);
       });
@@ -2166,6 +3163,152 @@
         showToast('Long-press the text and tap Copy', 'gold');
       }
     });
+
+    // ---- v5 Event Listeners ----
+
+    // Multi-size variant rows in Product Modal
+    const addVariantBtn = $('#addVariantRowBtn');
+    if (addVariantBtn) {
+      addVariantBtn.addEventListener('click', () => addVariantEditorRow());
+    }
+
+    // Mood quick-append chips in Product Modal
+    $$('[data-append-mood]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const input = $('#prodMoods');
+        if (!input) return;
+        const mood = (chip.getAttribute('data-append-mood') || '').trim();
+        if (!mood) return;
+        const existing = input.value
+          .split(',')
+          .map((m) => m.trim())
+          .filter(Boolean);
+        if (!existing.some((m) => m.toLowerCase() === mood.toLowerCase())) {
+          existing.push(mood);
+          input.value = existing.join(', ');
+        }
+      });
+    });
+
+    // Longevity & Projection strength slider readouts
+    const longRange = $('#prodLongevityScore');
+    const longRangeVal = $('#prodLongevityScoreVal');
+    if (longRange && longRangeVal) {
+      longRange.addEventListener('input', () => {
+        longRangeVal.textContent = `${longRange.value} / 10`;
+      });
+    }
+    const projRange = $('#prodProjectionScore');
+    const projRangeVal = $('#prodProjectionScoreVal');
+    if (projRange && projRangeVal) {
+      projRange.addEventListener('input', () => {
+        projRangeVal.textContent = `${projRange.value} / 10`;
+      });
+    }
+
+    // Customer Reviews CRUD
+    const inlineAddReviewBtn = $('#inlineAddReviewBtn');
+    if (inlineAddReviewBtn) inlineAddReviewBtn.addEventListener('click', () => openReviewModal());
+    const settingsAddReviewBtn = $('#settingsAddReviewBtn');
+    if (settingsAddReviewBtn) settingsAddReviewBtn.addEventListener('click', () => openReviewModal());
+    const reviewForm = $('#reviewForm');
+    if (reviewForm) reviewForm.addEventListener('submit', handleSaveReview);
+
+    $$('#revStarsPicker .star-pick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setReviewStarUI(btn.getAttribute('data-star'));
+      });
+    });
+
+    const revPhotoFile = $('#revPhotoFile');
+    if (revPhotoFile) {
+      revPhotoFile.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          currentReviewPhoto = await compressImageFile(file, { maxDim: 720, quality: 0.76 });
+          const urlEl = $('#revPhotoUrl');
+          if (urlEl) urlEl.value = '';
+          renderReviewPhotoPreview();
+          showToast('Review photo ready', 'success');
+        } catch (err) {
+          showToast(err.message || 'Photo upload failed.', 'error');
+        }
+        e.target.value = '';
+      });
+    }
+    const revPhotoUrl = $('#revPhotoUrl');
+    if (revPhotoUrl) {
+      revPhotoUrl.addEventListener('input', (e) => {
+        currentReviewPhoto = sanitizeUrl(e.target.value.trim(), true);
+        renderReviewPhotoPreview();
+      });
+    }
+
+    // FAQ CRUD
+    const inlineAddFaqBtn = $('#inlineAddFaqBtn');
+    if (inlineAddFaqBtn) inlineAddFaqBtn.addEventListener('click', () => openFaqModal());
+    const settingsAddFaqBtn = $('#settingsAddFaqBtn');
+    if (settingsAddFaqBtn) settingsAddFaqBtn.addEventListener('click', () => openFaqModal());
+    const faqForm = $('#faqForm');
+    if (faqForm) faqForm.addEventListener('submit', handleSaveFaq);
+
+    // Floating WhatsApp "Help Me Choose" button
+    const waFab = $('#waFab');
+    if (waFab) waFab.addEventListener('click', handleWaFabClick);
+
+    // Automatic Order Log Webhook actions
+    const copySheetsBtn = $('#copySheetsScriptBtn');
+    if (copySheetsBtn) {
+      copySheetsBtn.addEventListener('click', async () => {
+        const copied = await copyText(
+          SHEETS_SCRIPT_TEMPLATE,
+          'Google Sheets Order Script',
+          'In Google Sheets, open Extensions → Apps Script, paste this code, click Deploy → New deployment → Web app (Anyone), and paste the Web App URL into the Order Log box:'
+        );
+        if (copied) {
+          showToast('Google Sheets script copied!', 'success');
+        }
+      });
+    }
+
+    const testWebhookBtn = $('#testWebhookBtn');
+    if (testWebhookBtn) {
+      testWebhookBtn.addEventListener('click', () => {
+        const rawUrl = ($('#setWebhookUrl')?.value || '').trim();
+        const url = sanitizeUrl(rawUrl, true);
+        if (!url) {
+          showToast('Paste your Google Sheets / Formspree URL first.', 'error');
+          return;
+        }
+        sendOrderWebhook(
+          {
+            source: 'Al Naqwa Test',
+            timestamp: new Date().toISOString(),
+            channel: 'Test',
+            name: 'Test Order',
+            phone: '01700000000',
+            address: 'Dhaka Test Address',
+            zone: 'Inside Dhaka',
+            note: 'Webhook test from Owner Studio',
+            subtotal: 1000,
+            deliveryFee: 60,
+            grandTotal: 1060,
+            items: [
+              {
+                name: 'Test Fragrance',
+                size: '30ml',
+                concentration: '25%± Extrait',
+                qty: 1,
+                unitPrice: 1000,
+              },
+            ],
+          },
+          url
+        );
+        showToast('Test order sent! Check your sheet or inbox.', 'success');
+      });
+    }
   }
 
   /* ---- Bootstrap ---- */
@@ -2178,6 +3321,19 @@
     bindEvents();
     initScrollEffects();
     initEmberCanvas();
+
+    // Secret ?studio URL parameter opens Owner Studio PIN modal directly
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('studio') && !ownerUnlocked) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => {
+          if (!ownerUnlocked) handleOwnerToggleClick();
+        }, reduced ? 200 : 1320);
+      }
+    } catch {
+      // Ignore URL parsing issues
+    }
   }
 
   if (document.readyState === 'loading') {

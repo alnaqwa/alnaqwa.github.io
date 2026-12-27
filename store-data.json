@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": null,
   "settings": {
     "brandName": "AL NAQWA FRAGRANCES",
@@ -38,6 +38,23 @@
     "naqwaPoint1": "25%± oil concentration",
     "naqwaPoint2": "Premium-grade essential oils",
     "naqwaPoint3": "Higher longevity",
+    "showTrustBar": true,
+    "trust1Title": "Cash on Delivery",
+    "trust1Desc": "All across Bangladesh",
+    "trust2Title": "Fast 24–48h Dispatch",
+    "trust2Desc": "Hand-packed in Dhaka",
+    "trust3Title": "Zero-Stain IPM Blend",
+    "trust3Desc": "Safe on white Panjabis",
+    "trust4Title": "Check Before Paying",
+    "trust4Desc": "Inspect parcel on arrival",
+    "showReviews": true,
+    "reviewsLabel": "Client Impressions",
+    "reviewsTitle": "Voices of Distinction",
+    "reviewsSubtitle": "Real feedback from fragrance enthusiasts across Bangladesh.",
+    "showFaq": true,
+    "faqLabel": "Good to Know",
+    "faqTitle": "Frequently Asked",
+    "faqSubtitle": "Everything you need to know about our concentration, attars, delivery, and Pioneer Circle.",
     "priveLabel": "The Al Naqwa Privé Circle • Pioneer Customers Only",
     "priveTitle": "Buy 5, Receive Your 6th Fragrance Free — For Life",
     "priveDesc": "Exclusively for our pioneer customers. Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Complete five purchases, and your sixth bottle is our gift to you.",
@@ -50,9 +67,40 @@
     "instagramUrl": "https://www.instagram.com/",
     "deliveryInsideDhaka": 60,
     "deliveryOutsideDhaka": 120,
+    "freeShipEnabled": true,
+    "freeShipThreshold": 2000,
+    "showWaFab": true,
+    "waFabLabel": "Help Me Choose",
+    "waFabMessage": "Assalamu Alaikum! I need help choosing a fragrance from Al Naqwa.",
+    "webhookEnabled": false,
+    "webhookUrl": "",
+    "showNavbarStudio": false,
     "pinEnabled": true,
     "ownerPin": "1234",
     "customLogoDataUrl": null
   },
-  "products": []
+  "products": [],
+  "reviews": [],
+  "faqs": [
+    {
+      "id": "faq-1",
+      "question": "How long do Al Naqwa 25%± Extrait Sprays last?",
+      "answer": "Our sprays are crafted with 25%± premium perfume oil and matured for 14 days. In Bangladesh's humid climate, expect strong initial projection and lasting skin longevity, with the scent lingering on fabric for 24+ hours."
+    },
+    {
+      "id": "faq-2",
+      "question": "Will your roll-on attar oils stain white Panjabis or shirts?",
+      "answer": "No. Our pure attars are blended with cosmetic-grade Isopropyl Myristate (IPM), giving a silky, non-greasy glide that absorbs smoothly into skin without leaving heavy oil marks on clothing."
+    },
+    {
+      "id": "faq-3",
+      "question": "How fast is Cash on Delivery inside and outside Dhaka?",
+      "answer": "Orders inside Dhaka are typically delivered within 24–48 hours. Nationwide deliveries outside Dhaka arrive in 2–4 business days via courier. You can inspect your parcel before completing payment."
+    },
+    {
+      "id": "faq-4",
+      "question": "How does the Pioneer 5 + 1 Free offer work?",
+      "answer": "Exclusively for our pioneer customers: every qualifying purchase of 6ml+ pure attars or 30ml+ concentrated extrait sprays counts toward your lifetime record. After 5 completed purchases, your 6th fragrance is completely free."
+    }
+  ]
 }
