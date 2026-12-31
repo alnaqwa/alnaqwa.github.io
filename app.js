@@ -81,11 +81,11 @@
         'Exclusively for our pioneer customers. Every qualifying purchase of our 6ml+ pure attars and 30ml+ concentrated extrait sprays counts toward your lifetime Privé Circle record. Complete five purchases, and your sixth bottle is our gift to you.',
       priveButtonText: 'Begin Your Collection',
       footerTagline: 'Dhaka, Bangladesh • Cash on Delivery Nationwide • 25%± Extrait & Pure Attars',
-      whatsappNumber: '8801XXXXXXXXX',
+      whatsappNumber: '8801754036841',
       facebookHandle: 'al naqwa',
-      facebookUrl: 'https://www.facebook.com/search/top?q=al%20naqwa',
+      facebookUrl: 'https://www.facebook.com/share/1FXmxPirNz/',
       instagramHandle: 'al naqwa',
-      instagramUrl: 'https://www.instagram.com/',
+      instagramUrl: 'https://www.instagram.com/alnaq_wa?hvrq=OXV3aW44ZzkxbzAx',
       deliveryInsideDhaka: 60,
       deliveryOutsideDhaka: 120,
       freeShipEnabled: true,
@@ -270,6 +270,13 @@ function doPost(e) {
     return sanitizeUrl(raw, false);
   }
 
+  function normalizeBdWhatsapp(raw) {
+    const digits = String(raw ?? '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 11 && digits.startsWith('01')) return `88${digits}`;
+    return digits;
+  }
+
   function formatBDT(amount) {
     const num = Math.max(0, Math.round(Number(amount) || 0));
     return `৳${num.toLocaleString('en-IN')}`;
@@ -402,6 +409,25 @@ function doPost(e) {
       base.settings.showNavbarStudio = raw.settings.showNavbarStudio === true;
       base.settings.webhookEnabled = raw.settings.webhookEnabled === true;
       base.settings.webhookUrl = sanitizeUrl(raw.settings.webhookUrl || '', true);
+      if (!base.settings.whatsappNumber || base.settings.whatsappNumber === '8801XXXXXXXXX') {
+        base.settings.whatsappNumber = DEFAULT_STORE.settings.whatsappNumber;
+      }
+      base.settings.whatsappNumber = normalizeBdWhatsapp(base.settings.whatsappNumber) || DEFAULT_STORE.settings.whatsappNumber;
+      if (
+        !base.settings.facebookUrl ||
+        base.settings.facebookUrl === 'https://www.facebook.com/search/top?q=al%20naqwa' ||
+        base.settings.facebookUrl === '#'
+      ) {
+        base.settings.facebookUrl = DEFAULT_STORE.settings.facebookUrl;
+      }
+      if (
+        !base.settings.instagramUrl ||
+        base.settings.instagramUrl === 'https://www.instagram.com/' ||
+        base.settings.instagramUrl === 'https://www.instagram.com' ||
+        base.settings.instagramUrl === '#'
+      ) {
+        base.settings.instagramUrl = DEFAULT_STORE.settings.instagramUrl;
+      }
       base.settings.facebookUrl = normalizeSocialUrl(base.settings.facebookUrl, 'facebook');
       base.settings.instagramUrl = normalizeSocialUrl(base.settings.instagramUrl, 'instagram');
       base.settings.benchmarkMarketPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkMarketPercent) || 30));
@@ -2053,7 +2079,7 @@ function doPost(e) {
     store.settings.faqSubtitle = getText('#setFaqSubtitle', d.faqSubtitle);
 
     // Contact, Free Shipping, Floating WhatsApp, Webhook & Security
-    store.settings.whatsappNumber = $('#setWhatsapp').value.replace(/\D/g, '') || '8801XXXXXXXXX';
+    store.settings.whatsappNumber = normalizeBdWhatsapp($('#setWhatsapp').value) || DEFAULT_STORE.settings.whatsappNumber;
     store.settings.facebookHandle = $('#setFbHandle').value.trim() || 'al naqwa';
     store.settings.facebookUrl = normalizeSocialUrl($('#setFbUrl').value.trim(), 'facebook');
     store.settings.instagramHandle = $('#setIgHandle').value.trim() || 'al naqwa';
@@ -2877,7 +2903,7 @@ function doPost(e) {
     const message =
       store.settings.waFabMessage ||
       'Assalamu Alaikum! I need help choosing a fragrance from Al Naqwa.';
-    const waDigits = String(store.settings.whatsappNumber || '').replace(/\D/g, '');
+    const waDigits = normalizeBdWhatsapp(store.settings.whatsappNumber);
     if (!waDigits || waDigits.length < 11) {
       openCopyFallbackModal(
         'WhatsApp Number Not Set Yet',
@@ -2897,7 +2923,7 @@ function doPost(e) {
     const summary = buildOrderSummary(customer);
     sendOrderWebhook(buildOrderWebhookPayload(customer, 'WhatsApp'));
 
-    const waDigits = String(store.settings.whatsappNumber || '').replace(/\D/g, '');
+    const waDigits = normalizeBdWhatsapp(store.settings.whatsappNumber);
     if (!waDigits || waDigits.length < 11) {
       openCopyFallbackModal(
         'Set WhatsApp Number First',
