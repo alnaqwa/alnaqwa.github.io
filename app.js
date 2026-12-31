@@ -185,10 +185,17 @@ function doPost(e) {
   }
 
   function sanitizeUrl(url, allowEmpty = true) {
-    const raw = String(url ?? '').trim();
+    let raw = String(url ?? '').trim();
     if (!raw) return allowEmpty ? '' : '#';
     if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(raw)) return raw;
     if (/^\.\/[a-zA-Z0-9._\-/]+$/.test(raw)) return raw;
+    // Block dangerous schemes explicitly
+    if (/^(javascript|vbscript|file):/i.test(raw)) return allowEmpty ? '' : '#';
+    // If user pasted a bare domain like "facebook.com/page" or "www.instagram.com/name",
+    // prepend https:// so it never resolves onto our own GitHub Pages origin!
+    if (!/^https?:\/\//i.test(raw) && !raw.startsWith('/') && /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:].*)?$/i.test(raw)) {
+      raw = `https://${raw}`;
+    }
     try {
       const parsed = new URL(raw, window.location.origin);
       if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
@@ -198,6 +205,69 @@ function doPost(e) {
       return allowEmpty ? '' : '#';
     }
     return allowEmpty ? '' : '#';
+  }
+
+  function normalizeSocialUrl(url, platform = 'facebook') {
+    let raw = String(url ?? '').trim();
+    if (!raw) {
+      return platform === 'instagram'
+        ? DEFAULT_STORE.settings.instagramUrl
+        : DEFAULT_STORE.settings.facebookUrl;
+    }
+
+    if (/^(javascript|vbscript|file|data):/i.test(raw)) {
+      return '#';
+    }
+
+    // Heal previously corrupted links like "https://alnaqwa.github.io/facebook.com/..."
+    // or "https://alnaqwa.github.io/@handle" created by the older relative URL bug
+    const originPrefix = window.location.origin;
+    if (raw.startsWith(originPrefix + '/')) {
+      const remainder = raw.slice(originPrefix.length + 1).trim();
+      if (
+        /^(www\.|m\.|l\.|web\.)?(facebook|fb|m\.me|instagram|instagr\.am)/i.test(remainder) ||
+        remainder.startsWith('@')
+      ) {
+        raw = remainder;
+      }
+    }
+
+    // Strip leading @ for plain handles (e.g., "@alnaqwa")
+    if (raw.startsWith('@')) {
+      const handle = raw.slice(1).trim().replace(/^\/+|\/+$/g, '');
+      if (!handle) {
+        return platform === 'instagram'
+          ? DEFAULT_STORE.settings.instagramUrl
+          : DEFAULT_STORE.settings.facebookUrl;
+      }
+      return platform === 'instagram'
+        ? `https://www.instagram.com/${encodeURIComponent(handle)}/`
+        : `https://www.facebook.com/${encodeURIComponent(handle)}`;
+    }
+
+    // Bare username without dots or slashes (e.g., "alnaqwa" or "al_naqwa")
+    if (!/^https?:\/\//i.test(raw) && !raw.includes('.') && !raw.includes('/') && !raw.includes('?')) {
+      const clean = raw.replace(/\s+/g, '');
+      if (!clean) {
+        return platform === 'instagram'
+          ? DEFAULT_STORE.settings.instagramUrl
+          : DEFAULT_STORE.settings.facebookUrl;
+      }
+      return platform === 'instagram'
+        ? `https://www.instagram.com/${encodeURIComponent(clean)}/`
+        : `https://www.facebook.com/${encodeURIComponent(clean)}`;
+    }
+
+    // Protocol-less domain URL like "facebook.com/my-page", "fb.com/...", "instagram.com/..."
+    if (!/^https?:\/\//i.test(raw)) {
+      if (raw.startsWith('//')) {
+        raw = `https:${raw}`;
+      } else {
+        raw = `https://${raw.replace(/^\/+/, '')}`;
+      }
+    }
+
+    return sanitizeUrl(raw, false);
   }
 
   function formatBDT(amount) {
@@ -332,6 +402,8 @@ function doPost(e) {
       base.settings.showNavbarStudio = raw.settings.showNavbarStudio === true;
       base.settings.webhookEnabled = raw.settings.webhookEnabled === true;
       base.settings.webhookUrl = sanitizeUrl(raw.settings.webhookUrl || '', true);
+      base.settings.facebookUrl = normalizeSocialUrl(base.settings.facebookUrl, 'facebook');
+      base.settings.instagramUrl = normalizeSocialUrl(base.settings.instagramUrl, 'instagram');
       base.settings.benchmarkMarketPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkMarketPercent) || 30));
       base.settings.benchmarkBrandPercent = Math.min(100, Math.max(5, Number(base.settings.benchmarkBrandPercent) || 63));
       base.settings.pinEnabled = raw.settings.pinEnabled !== false;
@@ -715,8 +787,8 @@ function doPost(e) {
     const igHandle = s.instagramHandle || 'al naqwa';
     $('#footerFbHandle').textContent = fbHandle;
     $('#footerIgHandle').textContent = igHandle;
-    $('#footerFbLink').href = sanitizeUrl(s.facebookUrl, false);
-    $('#footerIgLink').href = sanitizeUrl(s.instagramUrl, false);
+    $('#footerFbLink').href = normalizeSocialUrl(s.facebookUrl, 'facebook');
+    $('#footerIgLink').href = normalizeSocialUrl(s.instagramUrl, 'instagram');
 
     $('#zoneInsideFeeLabel').textContent = formatBDT(s.deliveryInsideDhaka);
     $('#zoneOutsideFeeLabel').textContent = formatBDT(s.deliveryOutsideDhaka);
@@ -816,7 +888,7 @@ function doPost(e) {
 
     // Blank Storefront Empty State
     if (allProducts.length === 0) {
-      const fbUrl = sanitizeUrl(store.settings.facebookUrl, false);
+      const fbUrl = normalizeSocialUrl(store.settings.facebookUrl, 'facebook');
       const fbHandle = escapeHtml(store.settings.facebookHandle || 'al naqwa');
       container.innerHTML = `
         <div class="velvet-surface rounded-3xl border border-gold/25 max-w-2xl mx-auto p-10 sm:p-14 text-center relative overflow-hidden">
@@ -937,8 +1009,33 @@ function doPost(e) {
         e.stopPropagation();
         const pid = btn.getAttribute('data-product-id');
         const idx = Number(btn.getAttribute('data-select-size')) || 0;
+        const product = store.products.find((p) => p.id === pid);
+        if (!product) return;
+        const variants = getProductVariants(product);
+        const activeVar = variants[idx] || variants[0];
         selectedSizes[pid] = idx;
-        renderProducts();
+
+        const card = btn.closest('.product-card');
+        if (!card) return;
+        $$('[data-select-size]', card).forEach((b) => {
+          const isActive = Number(b.getAttribute('data-select-size')) === idx;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+        const sizeLabel = $('.card-active-size', card);
+        if (sizeLabel) sizeLabel.textContent = activeVar.size;
+        const priceEl = $('.card-active-price', card);
+        if (priceEl) priceEl.textContent = formatBDT(activeVar.price);
+        const cmpEl = $('.card-active-compare', card);
+        if (cmpEl) {
+          const hasDisc = activeVar.compareAtPrice && activeVar.compareAtPrice > activeVar.price;
+          cmpEl.textContent = hasDisc ? formatBDT(activeVar.compareAtPrice) : '';
+          cmpEl.classList.toggle('hidden', !hasDisc);
+        }
+        const addBtn = $('[data-add-cart]', card);
+        if (addBtn && variants.length > 1) {
+          addBtn.textContent = `Add ${activeVar.size}`;
+        }
       });
     });
 
@@ -1044,7 +1141,7 @@ function doPost(e) {
         <div class="p-5 sm:p-6 flex-1 flex flex-col">
           <div class="flex items-center justify-between gap-2 text-[10px] tracking-[0.22em] uppercase text-sand/80 mb-2">
             <span>${escapeHtml(product.category)}</span>
-            <span class="text-goldLight/90 tabular-nums">${escapeHtml(activeVar.size)}</span>
+            <span class="card-active-size text-goldLight/90 tabular-nums">${escapeHtml(activeVar.size)}</span>
           </div>
 
           <button
@@ -1077,33 +1174,45 @@ function doPost(e) {
 
           ${
             variants.length > 1
-              ? `<div class="flex flex-wrap gap-1.5 mt-3.5" role="group" aria-label="Select bottle size">
-                   ${variants
-                     .map(
-                       (v, i) => `
-                         <button
-                           type="button"
-                           data-product-id="${escapeHtml(product.id)}"
-                           data-select-size="${i}"
-                           class="size-pill ${i === activeIdx ? 'active' : ''} px-2.5 py-1 rounded-full text-[10px] font-medium tabular-nums cursor-pointer"
-                         >
-                           ${escapeHtml(v.size)}
-                         </button>
-                       `
-                     )
-                     .join('')}
+              ? `<div class="mt-4" role="group" aria-label="Choose bottle size and price">
+                   <p class="text-[9px] tracking-[0.22em] uppercase text-sand/70 mb-2">Select Size &amp; Price</p>
+                   <div class="grid grid-cols-2 gap-2">
+                     ${variants
+                       .map((v, i) => {
+                         const vDisc = v.compareAtPrice && v.compareAtPrice > v.price;
+                         return `
+                           <button
+                             type="button"
+                             data-product-id="${escapeHtml(product.id)}"
+                             data-select-size="${i}"
+                             aria-pressed="${i === activeIdx ? 'true' : 'false'}"
+                             class="size-card ${i === activeIdx ? 'active' : ''} cursor-pointer"
+                           >
+                             <span class="flex items-center gap-1.5 w-full">
+                               <span class="size-card-dot" aria-hidden="true"></span>
+                               <span class="size-card-ml text-xs leading-none">${escapeHtml(v.size)}</span>
+                             </span>
+                             <span class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0 pl-[17px] mt-0.5 leading-tight">
+                               <span class="size-card-price text-xs font-medium">${formatBDT(v.price)}</span>
+                               ${
+                                 vDisc
+                                   ? `<span class="text-[10px] text-sand/50 line-through tabular-nums">${formatBDT(v.compareAtPrice)}</span>`
+                                   : ''
+                               }
+                             </span>
+                           </button>
+                         `;
+                       })
+                       .join('')}
+                   </div>
                  </div>`
               : ''
           }
 
           <div class="mt-auto pt-5 flex items-end justify-between gap-3">
             <div>
-              <span class="block font-display text-xl text-goldLight tracking-wide tabular-nums">${formatBDT(activeVar.price)}</span>
-              ${
-                hasDiscount
-                  ? `<span class="block text-xs text-sand/55 line-through tabular-nums">${formatBDT(activeVar.compareAtPrice)}</span>`
-                  : ''
-              }
+              <span class="card-active-price block font-display text-xl text-goldLight tracking-wide tabular-nums">${formatBDT(activeVar.price)}</span>
+              <span class="card-active-compare ${hasDiscount ? '' : 'hidden'} block text-xs text-sand/55 line-through tabular-nums">${hasDiscount ? formatBDT(activeVar.compareAtPrice) : ''}</span>
             </div>
 
             <button
@@ -1111,7 +1220,7 @@ function doPost(e) {
               data-add-cart="${escapeHtml(product.id)}"
               class="btn-gold px-4 sm:px-5 py-2.5 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-[0.16em] uppercase cursor-pointer shrink-0"
             >
-              Add to Bag
+              ${variants.length > 1 ? `Add ${escapeHtml(activeVar.size)}` : 'Add to Bag'}
             </button>
           </div>
 
@@ -1244,20 +1353,33 @@ function doPost(e) {
             variants.length > 1
               ? `
                 <div class="mb-5">
-                  <p class="text-[10px] tracking-[0.24em] uppercase text-sand/80 mb-2">Choose Bottle Size</p>
-                  <div class="flex flex-wrap gap-2" id="detailSizeGroup">
+                  <p class="text-[10px] tracking-[0.24em] uppercase text-sand/80 mb-2">Choose Bottle Size &amp; Price</p>
+                  <div class="grid grid-cols-2 ${variants.length >= 3 ? 'sm:grid-cols-3' : ''} gap-2.5" id="detailSizeGroup">
                     ${variants
-                      .map(
-                        (v, i) => `
+                      .map((v, i) => {
+                        const vDisc = v.compareAtPrice && v.compareAtPrice > v.price;
+                        return `
                           <button
                             type="button"
                             data-detail-size="${i}"
-                            class="size-pill ${i === activeIdx ? 'active' : ''} px-3.5 py-1.5 rounded-full text-xs font-medium tabular-nums cursor-pointer"
+                            aria-pressed="${i === activeIdx ? 'true' : 'false'}"
+                            class="size-card ${i === activeIdx ? 'active' : ''} cursor-pointer"
                           >
-                            ${escapeHtml(v.size)} &bull; ${formatBDT(v.price)}
+                            <span class="flex items-center gap-1.5 w-full">
+                              <span class="size-card-dot" aria-hidden="true"></span>
+                              <span class="size-card-ml text-xs sm:text-sm leading-none">${escapeHtml(v.size)}</span>
+                            </span>
+                            <span class="flex items-baseline gap-1.5 pl-[17px] mt-1">
+                              <span class="size-card-price text-xs sm:text-sm font-medium">${formatBDT(v.price)}</span>
+                              ${
+                                vDisc
+                                  ? `<span class="text-[10px] text-sand/50 line-through tabular-nums">${formatBDT(v.compareAtPrice)}</span>`
+                                  : ''
+                              }
+                            </span>
                           </button>
-                        `
-                      )
+                        `;
+                      })
                       .join('')}
                   </div>
                 </div>
@@ -1439,6 +1561,13 @@ function doPost(e) {
   }
 
   /* ---- Product Add / Edit / Delete Modal ---- */
+  function syncVariantsHeader() {
+    const list = $('#prodVariantsList');
+    const header = $('#prodVariantsHeader');
+    if (!list || !header) return;
+    header.classList.toggle('hidden', list.children.length === 0);
+  }
+
   function addVariantEditorRow(variant = {}) {
     const list = $('#prodVariantsList');
     if (!list) return;
@@ -1450,8 +1579,13 @@ function doPost(e) {
       <input type="number" min="0" inputmode="numeric" class="luxury-input text-xs col-span-3 tabular-nums var-compare" placeholder="Old ৳" value="${variant.compareAtPrice ? escapeHtml(variant.compareAtPrice) : ''}" />
       <button type="button" class="col-span-1 h-9 rounded-lg border border-red-400/25 text-red-300 hover:bg-red-500/15 flex items-center justify-center cursor-pointer var-remove" aria-label="Remove size">&times;</button>
     `;
-    $('.var-remove', row).addEventListener('click', () => row.remove());
+    $('.var-remove', row).addEventListener('click', () => {
+      row.remove();
+      syncVariantsHeader();
+    });
     list.appendChild(row);
+    syncVariantsHeader();
+    return row;
   }
 
   function openProductModal(productId = null, defaultCategory = null) {
@@ -1465,6 +1599,7 @@ function doPost(e) {
     $('#prodDeletePromptBtn').classList.remove('hidden');
     const varList = $('#prodVariantsList');
     if (varList) varList.innerHTML = '';
+    syncVariantsHeader();
 
     if (productId) {
       const p = store.products.find((item) => item.id === productId);
@@ -1537,37 +1672,10 @@ function doPost(e) {
   }
 
   function handleSaveProduct(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const name = $('#prodName').value.trim();
-    const priceRaw = Number($('#prodPrice').value);
 
-    let valid = true;
-    if (!name) {
-      $('#prodName').classList.add('input-error');
-      $('#prodNameError').textContent = 'Please enter a fragrance name.';
-      $('#prodNameError').classList.remove('hidden');
-      valid = false;
-    } else {
-      $('#prodName').classList.remove('input-error');
-      $('#prodNameError').classList.add('hidden');
-    }
-
-    if (!Number.isFinite(priceRaw) || priceRaw <= 0) {
-      $('#prodPrice').classList.add('input-error');
-      $('#prodPriceError').textContent = 'Please enter a valid price in BDT.';
-      $('#prodPriceError').classList.remove('hidden');
-      valid = false;
-    } else {
-      $('#prodPrice').classList.remove('input-error');
-      $('#prodPriceError').classList.add('hidden');
-    }
-    if (!valid) return;
-
-    const urlInput = $('#prodImageUrl').value.trim();
-    const finalImage = currentProductImage || sanitizeUrl(urlInput, true);
-    const compareVal = Number($('#prodComparePrice').value);
-
-    // Collect optional extra size variants
+    // Collect extra size variants first so we can auto-promote if default price was left blank
     const variants = [];
     $$('#prodVariantsList .variant-row').forEach((row) => {
       const vSize = $('.var-size', row)?.value.trim() || '';
@@ -1582,12 +1690,54 @@ function doPost(e) {
       }
     });
 
+    let baseSize = $('#prodSize').value.trim() || '30ml';
+    let priceRaw = Number($('#prodPrice').value);
+    let compareVal = Number($('#prodComparePrice').value);
+
+    // If user put prices inside Multiple Bottle Sizes & left default price blank, promote the first row
+    if ((!Number.isFinite(priceRaw) || priceRaw <= 0) && variants.length > 0) {
+      const first = variants.shift();
+      baseSize = first.size;
+      priceRaw = first.price;
+      compareVal = first.compareAtPrice || 0;
+    }
+
+    let firstInvalidEl = null;
+    if (!name) {
+      $('#prodName').classList.add('input-error');
+      $('#prodNameError').textContent = 'Please enter a fragrance name.';
+      $('#prodNameError').classList.remove('hidden');
+      firstInvalidEl = firstInvalidEl || $('#prodName');
+    } else {
+      $('#prodName').classList.remove('input-error');
+      $('#prodNameError').classList.add('hidden');
+    }
+
+    if (!Number.isFinite(priceRaw) || priceRaw <= 0) {
+      $('#prodPrice').classList.add('input-error');
+      $('#prodPriceError').textContent = 'Please enter a valid price in BDT.';
+      $('#prodPriceError').classList.remove('hidden');
+      firstInvalidEl = firstInvalidEl || $('#prodPrice');
+    } else {
+      $('#prodPrice').classList.remove('input-error');
+      $('#prodPriceError').classList.add('hidden');
+    }
+    if (firstInvalidEl) {
+      firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalidEl.focus({ preventScroll: true });
+      showToast('Please fill in the fragrance name and price.', 'error');
+      return;
+    }
+
+    const urlInput = $('#prodImageUrl').value.trim();
+    const finalImage = currentProductImage || sanitizeUrl(urlInput, true);
+
     const payload = {
       id: $('#prodId').value || generateId(),
       name,
       category: $('#prodCategory').value,
       concentration: $('#prodConcentration').value.trim() || '25%± Extrait',
-      size: $('#prodSize').value.trim() || '30ml',
+      size: baseSize,
       price: Math.round(priceRaw),
       compareAtPrice: Number.isFinite(compareVal) && compareVal > 0 ? Math.round(compareVal) : null,
       variants,
@@ -1615,9 +1765,29 @@ function doPost(e) {
 
     if (!saveStore()) return;
     closeModal('productModal');
+
+    // Never hide a newly added/updated product behind a different category filter tab
+    if (activeCategory !== 'All' && activeCategory !== payload.category) {
+      activeCategory = 'All';
+      $$('#categoryTabs .cat-tab').forEach((tab) => {
+        const isAll = tab.getAttribute('data-cat') === 'All';
+        tab.classList.toggle('active', isAll);
+        tab.setAttribute('aria-selected', isAll ? 'true' : 'false');
+      });
+    }
+
     renderProducts();
     renderCart();
-    showToast(existingIdx >= 0 ? `Updated "${name}"` : `Added "${name}" to collection`, 'success');
+
+    if (existingIdx < 0) {
+      const col = $('#collection');
+      if (col) {
+        setTimeout(() => col.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      }
+      showToast(`Added "${name}" (saved on this device — publish JSON for all visitors)`, 'success');
+    } else {
+      showToast(`Updated "${name}"`, 'success');
+    }
   }
 
   function deleteProduct(id) {
@@ -1724,8 +1894,12 @@ function doPost(e) {
     $('#setWhatsapp').value = s.whatsappNumber || '';
     $('#setFbHandle').value = s.facebookHandle || '';
     $('#setFbUrl').value = s.facebookUrl || '';
+    const testFb = $('#testFbLink');
+    if (testFb) testFb.href = normalizeSocialUrl(s.facebookUrl, 'facebook');
     $('#setIgHandle').value = s.instagramHandle || '';
     $('#setIgUrl').value = s.instagramUrl || '';
+    const testIg = $('#testIgLink');
+    if (testIg) testIg.href = normalizeSocialUrl(s.instagramUrl, 'instagram');
     $('#setInsideDhaka').value = s.deliveryInsideDhaka;
     $('#setOutsideDhaka').value = s.deliveryOutsideDhaka;
     $('#setFreeShipEnabled').checked = s.freeShipEnabled !== false;
@@ -1881,9 +2055,9 @@ function doPost(e) {
     // Contact, Free Shipping, Floating WhatsApp, Webhook & Security
     store.settings.whatsappNumber = $('#setWhatsapp').value.replace(/\D/g, '') || '8801XXXXXXXXX';
     store.settings.facebookHandle = $('#setFbHandle').value.trim() || 'al naqwa';
-    store.settings.facebookUrl = sanitizeUrl($('#setFbUrl').value.trim(), false);
+    store.settings.facebookUrl = normalizeSocialUrl($('#setFbUrl').value.trim(), 'facebook');
     store.settings.instagramHandle = $('#setIgHandle').value.trim() || 'al naqwa';
-    store.settings.instagramUrl = sanitizeUrl($('#setIgUrl').value.trim(), false);
+    store.settings.instagramUrl = normalizeSocialUrl($('#setIgUrl').value.trim(), 'instagram');
     store.settings.deliveryInsideDhaka = Math.max(0, Math.round(Number($('#setInsideDhaka').value) || 0));
     store.settings.deliveryOutsideDhaka = Math.max(0, Math.round(Number($('#setOutsideDhaka').value) || 0));
     store.settings.freeShipEnabled = $('#setFreeShipEnabled').checked;
@@ -2751,7 +2925,7 @@ function doPost(e) {
       'Order Summary Ready',
       `Copy this summary and paste it into the "${store.settings.facebookHandle || 'al naqwa'}" Facebook Messenger chat:`
     );
-    const fbUrl = sanitizeUrl(store.settings.facebookUrl, false);
+    const fbUrl = normalizeSocialUrl(store.settings.facebookUrl, 'facebook');
     if (copied) {
       showToast(`Order copied! Opening "${store.settings.facebookHandle || 'al naqwa'}"`, 'success');
       setTimeout(() => window.open(fbUrl, '_blank', 'noopener,noreferrer'), 350);
@@ -2993,8 +3167,10 @@ function doPost(e) {
       });
     });
 
-    // Product Form & Image Upload
+    // Product Form & Image Upload (bind button click directly for mobile/WebView reliability)
     $('#productForm').addEventListener('submit', handleSaveProduct);
+    const saveProdBtn = $('#saveProductBtn');
+    if (saveProdBtn) saveProdBtn.addEventListener('click', handleSaveProduct);
     $('#prodImageFile').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -3169,7 +3345,47 @@ function doPost(e) {
     // Multi-size variant rows in Product Modal
     const addVariantBtn = $('#addVariantRowBtn');
     if (addVariantBtn) {
-      addVariantBtn.addEventListener('click', () => addVariantEditorRow());
+      addVariantBtn.addEventListener('click', () => {
+        const row = addVariantEditorRow();
+        row?.querySelector('.var-size')?.focus();
+      });
+    }
+    $$('[data-add-preset-size]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const presetSize = (chip.getAttribute('data-add-preset-size') || '').trim();
+        if (!presetSize) return;
+        const baseSize = ($('#prodSize')?.value || '').trim().toLowerCase();
+        const existingRow = $$('#prodVariantsList .variant-row').find(
+          (r) => ($('.var-size', r)?.value || '').trim().toLowerCase() === presetSize.toLowerCase()
+        );
+        if (existingRow) {
+          $('.var-price', existingRow)?.focus();
+          return;
+        }
+        if (baseSize === presetSize.toLowerCase()) {
+          showToast(`${presetSize} is already your default size above`, 'gold');
+          $('#prodPrice')?.focus();
+          return;
+        }
+        const row = addVariantEditorRow({ size: presetSize });
+        row?.querySelector('.var-price')?.focus();
+      });
+    });
+
+    // Live Test link previews for Facebook & Instagram URLs in Settings
+    const setFbInput = $('#setFbUrl');
+    const testFbAnchor = $('#testFbLink');
+    if (setFbInput && testFbAnchor) {
+      setFbInput.addEventListener('input', () => {
+        testFbAnchor.href = normalizeSocialUrl(setFbInput.value.trim(), 'facebook');
+      });
+    }
+    const setIgInput = $('#setIgUrl');
+    const testIgAnchor = $('#testIgLink');
+    if (setIgInput && testIgAnchor) {
+      setIgInput.addEventListener('input', () => {
+        testIgAnchor.href = normalizeSocialUrl(setIgInput.value.trim(), 'instagram');
+      });
     }
 
     // Mood quick-append chips in Product Modal

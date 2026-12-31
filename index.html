@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body class="relative bg-obsidian text-ivory selection:bg-gold/30 selection:text-goldLight">
   <!-- Scroll Reading Progress Bar -->
@@ -190,7 +190,7 @@
           </svg>
           <span class="font-semibold hidden sm:inline">Owner Studio</span>
           <span class="font-semibold sm:hidden">Studio</span>
-          <span class="hidden lg:inline text-sand normal-case tracking-normal">&mdash; Changes auto-save on this device</span>
+          <span class="hidden lg:inline text-sand normal-case tracking-normal">&mdash; Saved on this device (publish JSON for all visitors)</span>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
@@ -1158,15 +1158,29 @@
         </div>
 
         <!-- Multi-Size Variants (Optional Extra Sizes) -->
-        <div class="rounded-2xl border border-gold/18 bg-obsidian/45 p-4 space-y-3">
+        <div class="rounded-2xl border border-gold/25 bg-obsidian/55 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-[11px] tracking-[0.2em] uppercase text-goldLight">Extra Bottle Sizes <span class="text-sand/55 normal-case tracking-normal">(optional)</span></p>
-              <p class="text-[11px] text-sand/75 mt-0.5">Add multiple sizes (e.g., 15ml, 50ml) so shoppers can switch sizes right on the card.</p>
+              <p class="text-[11px] tracking-[0.2em] uppercase text-goldLight">Multiple Bottle Sizes &amp; Prices <span class="text-sand/60 normal-case tracking-normal">(optional)</span></p>
+              <p class="text-[11px] text-sand/80 mt-0.5">Add extra sizes so shoppers see <strong>every ml &amp; price at once</strong> and pick comfortably.</p>
             </div>
             <button type="button" id="addVariantRowBtn" class="btn-gold-outline px-3 py-1.5 rounded-lg text-[10px] uppercase tracking-[0.14em] cursor-pointer">
-              + Add Size
+              + Custom Size
             </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="6ml">+ 6ml</button>
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="12ml">+ 12ml</button>
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="15ml">+ 15ml</button>
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="30ml">+ 30ml</button>
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="50ml">+ 50ml</button>
+            <button type="button" class="studio-chip px-2.5 py-1 rounded-full text-[10px] cursor-pointer" data-add-preset-size="100ml">+ 100ml</button>
+          </div>
+          <div id="prodVariantsHeader" class="hidden grid grid-cols-12 gap-2 px-0.5 text-[10px] uppercase tracking-[0.14em] text-sand/70">
+            <span class="col-span-4">Size (ml)</span>
+            <span class="col-span-4">Price (&#2547;)</span>
+            <span class="col-span-3">Old &#2547;</span>
+            <span class="col-span-1"></span>
           </div>
           <div id="prodVariantsList" class="space-y-2"></div>
         </div>
@@ -1248,7 +1262,7 @@
         <button type="button" data-close-modal="productModal" class="btn-gold-outline px-5 py-2.5 rounded-xl text-xs uppercase tracking-[0.14em] cursor-pointer">
           Cancel
         </button>
-        <button type="submit" form="productForm" id="saveProductBtn" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer">
+        <button type="button" id="saveProductBtn" class="btn-gold px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer">
           Save Fragrance
         </button>
       </div>
@@ -1649,16 +1663,22 @@
               <input id="setFbHandle" type="text" class="luxury-input" placeholder="al naqwa" />
             </div>
             <div>
-              <label for="setFbUrl" class="block text-[11px] text-sand mb-1.5">Facebook Page URL</label>
-              <input id="setFbUrl" type="url" class="luxury-input text-xs" placeholder="https://facebook.com/..." />
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="setFbUrl" class="block text-[11px] text-sand">Facebook Page Link or @username</label>
+                <a id="testFbLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[10px] text-goldLight hover:underline">Test &#8599;</a>
+              </div>
+              <input id="setFbUrl" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" class="luxury-input text-xs" placeholder="https://facebook.com/yourpage or @yourpage" />
             </div>
             <div>
               <label for="setIgHandle" class="block text-[11px] text-sand mb-1.5">Instagram Handle Name</label>
               <input id="setIgHandle" type="text" class="luxury-input" placeholder="al naqwa" />
             </div>
             <div>
-              <label for="setIgUrl" class="block text-[11px] text-sand mb-1.5">Instagram URL</label>
-              <input id="setIgUrl" type="url" class="luxury-input text-xs" placeholder="https://instagram.com/..." />
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="setIgUrl" class="block text-[11px] text-sand">Instagram Link or @username</label>
+                <a id="testIgLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[10px] text-goldLight hover:underline">Test &#8599;</a>
+              </div>
+              <input id="setIgUrl" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" class="luxury-input text-xs" placeholder="https://instagram.com/yourpage or @yourpage" />
             </div>
           </div>
 
@@ -1956,6 +1976,6 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md" aria-live="polite"></div>
 
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
