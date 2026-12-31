@@ -1,0 +1,329 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection products (ID: generated string) -> id, ownerId (immutable), name, category, concentration, size, price, compareAtPrice (nullable), variants (list <= 12 of {size, price, compareAtPrice}), moods, longevityScore (1..10), longevityText, projectionScore (1..10), projectionText, topNotes, heartNotes, baseNotes, description, image (URL/relative/base64 <= 750KB), tag, createdAt (immutable), updatedAt
+// - Collection reviews (ID: generated string) -> id, ownerId (immutable), name, area, product, rating (1..5), text, photo (URL/relative/base64 <= 550KB), createdAt (immutable), updatedAt
+// - Collection faqs (ID: generated string) -> id, ownerId (immutable), question, answer, sortOrder, createdAt (immutable), updatedAt
+// - Document storeConfig/public -> ownerId (immutable), updatedAt, public storefront copy/toggles/delivery fees/contact links/customLogoDataUrl (nullable <= 550KB)
+// - Document storePrivate/owner -> ownerId (immutable), updatedAt, webhookEnabled, webhookUrl
+//
+// Access Matrix:
+// - products/{productId} -> get/list: public (intentional storefront catalog); create/update/delete: verified admin only (rayedgaming1902@gmail.com)
+// - reviews/{reviewId} -> get/list: public (intentional storefront reviews); create/update/delete: verified admin only
+// - faqs/{faqId} -> get/list: public (intentional storefront FAQs); create/update/delete: verified admin only
+// - storeConfig/public -> get: public (intentional storefront config); list: denied; create/update/delete: verified admin only
+// - storePrivate/owner -> get/create/update/delete: verified admin only; list: denied
+// - All other paths -> denied
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'rayedgaming1902@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStringMax(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isNonEmptyStringMax(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalStringMax(data, key, maxLen) {
+      return !(key in data) || isStringMax(data[key], maxLen);
+    }
+
+    function isSafeImage(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (
+          val == ''
+          || val.matches('^https://.*')
+          || val.matches('^http://.*')
+          || val.matches('^[.]/[a-zA-Z0-9._/-]+$')
+          || val.matches('^data:image/(png|jpe?g|webp|gif);base64,.*')
+        );
+    }
+
+    function isSafeSocialOrEmpty(val) {
+      return val is string
+        && val.size() <= 500
+        && (
+          val == ''
+          || val == '#'
+          || val.matches('^https://.*')
+          || val.matches('^http://.*')
+        );
+    }
+
+    function isValidOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data)
+        || data[key] == null
+        || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidOptionalBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Ultra Extrait Spray', 'Pure Attar', 'Luxury Combo'];
+    }
+
+    function isValidProduct(data, productId) {
+      return hasRequiredFields(data, ['id', 'ownerId', 'name', 'category', 'size', 'price', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'ownerId', 'name', 'category', 'concentration', 'size', 'price',
+          'compareAtPrice', 'variants', 'moods', 'longevityScore', 'longevityText',
+          'projectionScore', 'projectionText', 'topNotes', 'heartNotes', 'baseNotes',
+          'description', 'image', 'tag', 'createdAt', 'updatedAt'
+        ])
+        && data.id == productId
+        && isNonEmptyStringMax(data.id, 80)
+        && isNonEmptyStringMax(data.ownerId, 128)
+        && isNonEmptyStringMax(data.name, 140)
+        && isValidCategory(data.category)
+        && isOptionalStringMax(data, 'concentration', 60)
+        && isNonEmptyStringMax(data.size, 40)
+        && data.price is number && data.price > 0 && data.price <= 1000000
+        && isValidOptionalNumber(data, 'compareAtPrice', 0, 1000000)
+        && (!('variants' in data) || (data.variants is list && data.variants.size() <= 12))
+        && isOptionalStringMax(data, 'moods', 240)
+        && isValidOptionalNumber(data, 'longevityScore', 1, 10)
+        && isOptionalStringMax(data, 'longevityText', 60)
+        && isValidOptionalNumber(data, 'projectionScore', 1, 10)
+        && isOptionalStringMax(data, 'projectionText', 60)
+        && isOptionalStringMax(data, 'topNotes', 300)
+        && isOptionalStringMax(data, 'heartNotes', 300)
+        && isOptionalStringMax(data, 'baseNotes', 300)
+        && isOptionalStringMax(data, 'description', 1500)
+        && (!('image' in data) || isSafeImage(data.image, 750000))
+        && isOptionalStringMax(data, 'tag', 60)
+        && isNonEmptyStringMax(data.createdAt, 64)
+        && isNonEmptyStringMax(data.updatedAt, 64);
+    }
+
+    function isValidReview(data, reviewId) {
+      return hasRequiredFields(data, ['id', 'ownerId', 'name', 'rating', 'text', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'id', 'ownerId', 'name', 'area', 'product', 'rating', 'text', 'photo', 'createdAt', 'updatedAt'
+        ])
+        && data.id == reviewId
+        && isNonEmptyStringMax(data.id, 80)
+        && isNonEmptyStringMax(data.ownerId, 128)
+        && isNonEmptyStringMax(data.name, 100)
+        && isOptionalStringMax(data, 'area', 100)
+        && isOptionalStringMax(data, 'product', 140)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isNonEmptyStringMax(data.text, 1200)
+        && (!('photo' in data) || isSafeImage(data.photo, 550000))
+        && isNonEmptyStringMax(data.createdAt, 64)
+        && isNonEmptyStringMax(data.updatedAt, 64);
+    }
+
+    function isValidFaq(data, faqId) {
+      return hasRequiredFields(data, ['id', 'ownerId', 'question', 'answer', 'sortOrder', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(data, ['id', 'ownerId', 'question', 'answer', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.id == faqId
+        && isNonEmptyStringMax(data.id, 80)
+        && isNonEmptyStringMax(data.ownerId, 128)
+        && isNonEmptyStringMax(data.question, 300)
+        && isNonEmptyStringMax(data.answer, 1500)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && isNonEmptyStringMax(data.createdAt, 64)
+        && isNonEmptyStringMax(data.updatedAt, 64);
+    }
+
+    function isValidPublicStoreConfig(data) {
+      return hasRequiredFields(data, ['ownerId', 'updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'updatedAt',
+          'brandName', 'arabicName', 'motto',
+          'heroEyebrow', 'heroHeadline', 'heroSubheadline',
+          'collectionLabel', 'collectionTitle', 'collectionSubtitle',
+          'craftLabel', 'craftTitle', 'craftSubtitle',
+          'craftCard1Value', 'craftCard1Title', 'craftCard1Desc',
+          'craftCard2Value', 'craftCard2Title', 'craftCard2Desc',
+          'craftCard3Value', 'craftCard3Title', 'craftCard3Desc',
+          'benchmarkLabel', 'benchmarkTitle', 'benchmarkDesc',
+          'benchmarkMarketLabel', 'benchmarkMarketText', 'benchmarkMarketPercent',
+          'localPoint1', 'localPoint2', 'localPoint3',
+          'benchmarkBrandLabel', 'benchmarkBrandText', 'benchmarkBrandPercent',
+          'naqwaPoint1', 'naqwaPoint2', 'naqwaPoint3',
+          'showTrustBar', 'trust1Title', 'trust1Desc', 'trust2Title', 'trust2Desc',
+          'trust3Title', 'trust3Desc', 'trust4Title', 'trust4Desc',
+          'showReviews', 'reviewsLabel', 'reviewsTitle', 'reviewsSubtitle',
+          'showFaq', 'faqLabel', 'faqTitle', 'faqSubtitle',
+          'priveLabel', 'priveTitle', 'priveDesc', 'priveButtonText',
+          'footerTagline',
+          'whatsappNumber', 'facebookHandle', 'facebookUrl', 'instagramHandle', 'instagramUrl',
+          'deliveryInsideDhaka', 'deliveryOutsideDhaka',
+          'freeShipEnabled', 'freeShipThreshold',
+          'showWaFab', 'waFabLabel', 'waFabMessage',
+          'showNavbarStudio', 'customLogoDataUrl'
+        ])
+        && isNonEmptyStringMax(data.ownerId, 128)
+        && isNonEmptyStringMax(data.updatedAt, 64)
+        && isOptionalStringMax(data, 'brandName', 120)
+        && isOptionalStringMax(data, 'arabicName', 60)
+        && isOptionalStringMax(data, 'motto', 160)
+        && isOptionalStringMax(data, 'heroEyebrow', 160)
+        && isOptionalStringMax(data, 'heroHeadline', 200)
+        && isOptionalStringMax(data, 'heroSubheadline', 600)
+        && isOptionalStringMax(data, 'collectionLabel', 100)
+        && isOptionalStringMax(data, 'collectionTitle', 160)
+        && isOptionalStringMax(data, 'collectionSubtitle', 400)
+        && isOptionalStringMax(data, 'craftLabel', 100)
+        && isOptionalStringMax(data, 'craftTitle', 160)
+        && isOptionalStringMax(data, 'craftSubtitle', 400)
+        && isOptionalStringMax(data, 'craftCard1Value', 60)
+        && isOptionalStringMax(data, 'craftCard1Title', 140)
+        && isOptionalStringMax(data, 'craftCard1Desc', 600)
+        && isOptionalStringMax(data, 'craftCard2Value', 60)
+        && isOptionalStringMax(data, 'craftCard2Title', 140)
+        && isOptionalStringMax(data, 'craftCard2Desc', 600)
+        && isOptionalStringMax(data, 'craftCard3Value', 60)
+        && isOptionalStringMax(data, 'craftCard3Title', 140)
+        && isOptionalStringMax(data, 'craftCard3Desc', 600)
+        && isOptionalStringMax(data, 'benchmarkLabel', 100)
+        && isOptionalStringMax(data, 'benchmarkTitle', 160)
+        && isOptionalStringMax(data, 'benchmarkDesc', 400)
+        && isOptionalStringMax(data, 'benchmarkMarketLabel', 120)
+        && isOptionalStringMax(data, 'benchmarkMarketText', 80)
+        && isValidOptionalNumber(data, 'benchmarkMarketPercent', 1, 100)
+        && isOptionalStringMax(data, 'localPoint1', 160)
+        && isOptionalStringMax(data, 'localPoint2', 160)
+        && isOptionalStringMax(data, 'localPoint3', 160)
+        && isOptionalStringMax(data, 'benchmarkBrandLabel', 120)
+        && isOptionalStringMax(data, 'benchmarkBrandText', 80)
+        && isValidOptionalNumber(data, 'benchmarkBrandPercent', 1, 100)
+        && isOptionalStringMax(data, 'naqwaPoint1', 160)
+        && isOptionalStringMax(data, 'naqwaPoint2', 160)
+        && isOptionalStringMax(data, 'naqwaPoint3', 160)
+        && isValidOptionalBool(data, 'showTrustBar')
+        && isOptionalStringMax(data, 'trust1Title', 80)
+        && isOptionalStringMax(data, 'trust1Desc', 160)
+        && isOptionalStringMax(data, 'trust2Title', 80)
+        && isOptionalStringMax(data, 'trust2Desc', 160)
+        && isOptionalStringMax(data, 'trust3Title', 80)
+        && isOptionalStringMax(data, 'trust3Desc', 160)
+        && isOptionalStringMax(data, 'trust4Title', 80)
+        && isOptionalStringMax(data, 'trust4Desc', 160)
+        && isValidOptionalBool(data, 'showReviews')
+        && isOptionalStringMax(data, 'reviewsLabel', 100)
+        && isOptionalStringMax(data, 'reviewsTitle', 160)
+        && isOptionalStringMax(data, 'reviewsSubtitle', 400)
+        && isValidOptionalBool(data, 'showFaq')
+        && isOptionalStringMax(data, 'faqLabel', 100)
+        && isOptionalStringMax(data, 'faqTitle', 160)
+        && isOptionalStringMax(data, 'faqSubtitle', 400)
+        && isOptionalStringMax(data, 'priveLabel', 140)
+        && isOptionalStringMax(data, 'priveTitle', 200)
+        && isOptionalStringMax(data, 'priveDesc', 800)
+        && isOptionalStringMax(data, 'priveButtonText', 80)
+        && isOptionalStringMax(data, 'footerTagline', 300)
+        && isOptionalStringMax(data, 'whatsappNumber', 24)
+        && isOptionalStringMax(data, 'facebookHandle', 100)
+        && (!('facebookUrl' in data) || isSafeSocialOrEmpty(data.facebookUrl))
+        && isOptionalStringMax(data, 'instagramHandle', 100)
+        && (!('instagramUrl' in data) || isSafeSocialOrEmpty(data.instagramUrl))
+        && isValidOptionalNumber(data, 'deliveryInsideDhaka', 0, 50000)
+        && isValidOptionalNumber(data, 'deliveryOutsideDhaka', 0, 50000)
+        && isValidOptionalBool(data, 'freeShipEnabled')
+        && isValidOptionalNumber(data, 'freeShipThreshold', 0, 1000000)
+        && isValidOptionalBool(data, 'showWaFab')
+        && isOptionalStringMax(data, 'waFabLabel', 60)
+        && isOptionalStringMax(data, 'waFabMessage', 500)
+        && isValidOptionalBool(data, 'showNavbarStudio')
+        && (!('customLogoDataUrl' in data) || data.customLogoDataUrl == null || isSafeImage(data.customLogoDataUrl, 550000));
+    }
+
+    function isValidPrivateOwnerSettings(data) {
+      return hasRequiredFields(data, ['ownerId', 'updatedAt'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'updatedAt', 'webhookEnabled', 'webhookUrl'])
+        && isNonEmptyStringMax(data.ownerId, 128)
+        && isNonEmptyStringMax(data.updatedAt, 64)
+        && isValidOptionalBool(data, 'webhookEnabled')
+        && (!('webhookUrl' in data) || isSafeSocialOrEmpty(data.webhookUrl));
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidProduct(request.resource.data, productId);
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
+        && isValidProduct(request.resource.data, productId);
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidReview(request.resource.data, reviewId);
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
+        && isValidReview(request.resource.data, reviewId);
+      allow delete: if isAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidFaq(request.resource.data, faqId);
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt'])
+        && isValidFaq(request.resource.data, faqId);
+      allow delete: if isAdmin();
+    }
+
+    match /storeConfig/public {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPublicStoreConfig(request.resource.data);
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidPublicStoreConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /storePrivate/owner {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPrivateOwnerSettings(request.resource.data);
+      allow update: if isAdmin()
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidPrivateOwnerSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

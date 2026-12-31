@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "ProductVariant": {
+      "title": "Bottle Size Variant",
+      "description": "An additional bottle size and price option for a fragrance.",
+      "type": "object",
+      "properties": {
+        "size": { "type": "string", "maxLength": 40 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": ["number", "null"] }
+      },
+      "required": ["size", "price"]
+    },
+    "Product": {
+      "title": "Fragrance Product",
+      "description": "Public storefront fragrance catalog entry managed by the verified store owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 40 },
+        "concentration": { "type": "string", "maxLength": 60 },
+        "size": { "type": "string", "maxLength": 40 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": ["number", "null"] },
+        "variants": { "type": "array", "maxItems": 12 },
+        "moods": { "type": "string", "maxLength": 240 },
+        "longevityScore": { "type": "number" },
+        "longevityText": { "type": "string", "maxLength": 60 },
+        "projectionScore": { "type": "number" },
+        "projectionText": { "type": "string", "maxLength": 60 },
+        "topNotes": { "type": "string", "maxLength": 300 },
+        "heartNotes": { "type": "string", "maxLength": 300 },
+        "baseNotes": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "image": { "type": "string", "maxLength": 750000 },
+        "tag": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "name", "category", "size", "price", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Customer Review",
+      "description": "Public verified customer testimonial managed by the store owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "area": { "type": "string", "maxLength": 100 },
+        "product": { "type": "string", "maxLength": 140 },
+        "rating": { "type": "number" },
+        "text": { "type": "string", "maxLength": 1200 },
+        "photo": { "type": "string", "maxLength": 550000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "name", "rating", "text", "createdAt", "updatedAt"]
+    },
+    "FaqItem": {
+      "title": "FAQ Item",
+      "description": "Public frequently asked question and answer managed by the store owner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "question": { "type": "string", "maxLength": 300 },
+        "answer": { "type": "string", "maxLength": 1500 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "ownerId", "question", "answer", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "PublicStoreConfig": {
+      "title": "Public Store Settings",
+      "description": "Public storefront copy, contact links, delivery fees, toggles, and optional logo.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "brandName": { "type": "string", "maxLength": 120 },
+        "arabicName": { "type": "string", "maxLength": 60 },
+        "motto": { "type": "string", "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "facebookHandle": { "type": "string", "maxLength": 100 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "instagramHandle": { "type": "string", "maxLength": 100 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "deliveryInsideDhaka": { "type": "number" },
+        "deliveryOutsideDhaka": { "type": "number" },
+        "freeShipEnabled": { "type": "boolean" },
+        "freeShipThreshold": { "type": "number" },
+        "showTrustBar": { "type": "boolean" },
+        "showReviews": { "type": "boolean" },
+        "showFaq": { "type": "boolean" },
+        "showWaFab": { "type": "boolean" },
+        "showNavbarStudio": { "type": "boolean" },
+        "customLogoDataUrl": { "type": ["string", "null"], "maxLength": 550000 }
+      },
+      "required": ["ownerId", "updatedAt"]
+    },
+    "PrivateOwnerSettings": {
+      "title": "Private Owner Settings",
+      "description": "Owner-only private settings not readable by public visitors.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "webhookEnabled": { "type": "boolean" },
+        "webhookUrl": { "type": "string", "maxLength": 600 }
+      },
+      "required": ["ownerId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Public fragrance catalog; live reads for all shoppers, writes for verified owner only."
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Public customer reviews; live reads for all shoppers, writes for verified owner only."
+    },
+    "/faqs/{faqId}": {
+      "schema": "FaqItem",
+      "description": "Public FAQ accordion items; live reads for all shoppers, writes for verified owner only."
+    },
+    "/storeConfig/public": {
+      "schema": "PublicStoreConfig",
+      "description": "Public storefront copy, contact links, delivery fees, visibility toggles, and optional logo."
+    },
+    "/storePrivate/owner": {
+      "schema": "PrivateOwnerSettings",
+      "description": "Owner-only configuration such as optional order log webhook URL."
+    }
+  }
+}

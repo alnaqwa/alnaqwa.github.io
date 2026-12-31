@@ -1,0 +1,13 @@
+{
+  "name": "al-naqwa-fragrances",
+  "version": "7.0.0",
+  "description": "Al Naqwa Fragrances luxury storefront with live Owner Studio sync",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}

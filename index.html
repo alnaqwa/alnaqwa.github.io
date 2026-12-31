@@ -64,7 +64,7 @@
     };
   </script>
 
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body class="relative bg-obsidian text-ivory selection:bg-gold/30 selection:text-goldLight">
   <!-- Scroll Reading Progress Bar -->
@@ -190,7 +190,7 @@
           </svg>
           <span class="font-semibold hidden sm:inline">Owner Studio</span>
           <span class="font-semibold sm:hidden">Studio</span>
-          <span class="hidden lg:inline text-sand normal-case tracking-normal">&mdash; Saved on this device (publish JSON for all visitors)</span>
+          <span class="hidden lg:inline text-sand normal-case tracking-normal">&mdash; Live updates show instantly to all visitors</span>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
@@ -1008,40 +1008,46 @@
 
   <!-- ==================== 9. MODALS ==================== -->
 
-  <!-- A. Owner Studio PIN Unlock Modal -->
+  <!-- A. Owner Studio Google Sign-In Modal -->
   <div id="pinModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
     <div class="modal-panel w-full max-w-xs sm:max-w-sm rounded-3xl glass-drawer border border-gold/30 p-6 sm:p-7 text-center shadow-2xl">
       <div class="flex justify-end -mt-1 -mr-1">
-        <button type="button" data-close-modal="pinModal" class="w-8 h-8 rounded-full border border-gold/20 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close PIN modal">
+        <button type="button" data-close-modal="pinModal" class="w-8 h-8 rounded-full border border-gold/20 text-sand hover:text-goldLight flex items-center justify-center cursor-pointer" aria-label="Close Owner Studio sign-in">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
       <img src="./logo-crest.png" alt="Al Naqwa" data-brand-logo="crest" class="w-16 h-auto mx-auto mb-3 logo-blend" />
       <h3 id="pinModalTitle" class="font-display text-lg tracking-[0.16em] uppercase text-goldLight">Owner Studio</h3>
-      <p class="text-xs text-sand mt-1">Enter your PIN to customize the boutique</p>
+      <p class="text-xs text-sand mt-1.5 leading-relaxed">Sign in with your owner Google account to manage fragrances, prices, photos, and settings. Every change shows live to all visitors automatically.</p>
 
-      <!-- Hidden/accessible PIN dots display -->
-      <div id="pinDots" class="flex items-center justify-center gap-3.5 my-6" aria-live="polite"></div>
-      <p id="pinErrorText" class="text-[11px] text-red-400 h-4 mb-3"></p>
-
-      <!-- Tablet-friendly numeric keypad -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="1">1</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="2">2</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="3">3</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="4">4</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="5">5</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="6">6</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="7">7</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="8">8</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="9">9</button>
-        <button type="button" class="pin-key h-12 rounded-xl text-[11px] tracking-[0.14em] uppercase text-sand cursor-pointer" data-pin-action="clear">Clear</button>
-        <button type="button" class="pin-key h-12 rounded-xl font-display text-lg cursor-pointer" data-pin-key="0">0</button>
-        <button type="button" class="pin-key h-12 rounded-xl flex items-center justify-center text-sand cursor-pointer" data-pin-action="back" aria-label="Backspace">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" /></svg>
+      <div class="mt-6 space-y-3">
+        <button
+          type="button"
+          id="ownerGoogleSignInBtn"
+          class="btn-gold w-full py-3.5 px-5 rounded-xl text-xs font-semibold tracking-[0.14em] uppercase flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#14100d" d="M21.8 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.5a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.45z"/>
+            <path fill="#14100d" d="M12 22c2.76 0 5.07-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.97-3.46.97-2.66 0-4.91-1.8-5.72-4.21H2.87v2.64A10 10 0 0 0 12 22z"/>
+            <path fill="#14100d" d="M6.28 13.73a5.98 5.98 0 0 1 0-3.82V7.27H2.87a10 10 0 0 0 0 9.1l3.41-2.64z"/>
+            <path fill="#14100d" d="M12 5.7c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 2.65 14.75 1.7 12 1.7A10 10 0 0 0 2.87 7.27l3.41 2.64C7.09 7.5 9.34 5.7 12 5.7z"/>
+          </svg>
+          <span>Sign in with Google</span>
         </button>
+
+        <a
+          id="ownerOpenBrowserLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden btn-gold-outline w-full py-2.5 px-4 rounded-xl text-[11px] tracking-[0.14em] uppercase flex items-center justify-center gap-2"
+        >
+          Open in Browser to Sign In &#8599;
+        </a>
       </div>
-      <p class="text-[10px] text-sand/55 mt-4">Default PIN: <span class="text-sand/80 font-mono">1234</span> (changeable in Settings)</p>
+
+      <p id="pinErrorText" class="text-[11px] text-red-400 min-h-[16px] mt-3 leading-snug"></p>
+      <p class="text-[10px] text-sand/60 mt-2">Authorized for the store owner account only.</p>
     </div>
   </div>
 
@@ -1757,42 +1763,36 @@
 
         <!-- Tab 5: Security -->
         <div id="settingsPane-security" class="settings-pane hidden space-y-5">
-          <label class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-gold/20 bg-obsidian/50 cursor-pointer">
+          <div class="rounded-2xl border border-gold/25 bg-emerald/15 p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p class="text-sm text-ivory font-medium">Protect Owner Studio with PIN</p>
-              <p class="text-xs text-sand mt-0.5">Recommended so customers don&rsquo;t accidentally open Edit Mode.</p>
+              <p class="font-display text-xs tracking-[0.18em] uppercase text-goldLight">Verified Store Owner</p>
+              <p id="ownerAccountEmail" class="text-sm text-ivory font-medium mt-1">Signed in</p>
+              <p class="text-[11px] text-sand mt-0.5">Only your owner Google account can add, edit, or delete products and settings.</p>
             </div>
-            <input id="setPinEnabled" type="checkbox" class="w-5 h-5 accent-[#D4AF37] cursor-pointer" />
-          </label>
+            <button type="button" id="ownerSignOutBtn" class="btn-gold-outline px-4 py-2 rounded-xl text-[11px] uppercase tracking-[0.14em] cursor-pointer">
+              Sign Out
+            </button>
+          </div>
 
           <label class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-gold/20 bg-obsidian/50 cursor-pointer">
             <div>
               <p class="text-sm text-ivory font-medium">Show Studio Button in Top Navbar</p>
-              <p class="text-xs text-sand mt-0.5">Keep OFF for a cleaner luxury storefront. You can always unlock via the footer lock or <code class="text-goldLight/90">?studio</code> in the URL.</p>
+              <p class="text-xs text-sand mt-0.5">Keep OFF for a cleaner luxury storefront. You can always open Owner Studio from the footer lock or <code class="text-goldLight/90">?studio</code> in the URL.</p>
             </div>
             <input id="setShowNavbarStudio" type="checkbox" class="w-5 h-5 accent-[#D4AF37] cursor-pointer" />
           </label>
-
-          <div class="rounded-2xl border border-gold/20 bg-obsidian/50 p-5 space-y-3">
-            <p class="font-display text-xs tracking-[0.18em] uppercase text-goldLight">Change Owner PIN</p>
-            <p class="text-xs text-sand">Enter a 4 to 6 digit numeric PIN. Leave blank to keep your current PIN.</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="setNewPin" class="block text-[11px] text-sand mb-1">New PIN</label>
-                <input id="setNewPin" type="password" inputmode="numeric" maxlength="6" class="luxury-input tabular-nums tracking-[0.3em]" placeholder="••••" />
-              </div>
-              <div>
-                <label for="setConfirmPin" class="block text-[11px] text-sand mb-1">Confirm New PIN</label>
-                <input id="setConfirmPin" type="password" inputmode="numeric" maxlength="6" class="luxury-input tabular-nums tracking-[0.3em]" placeholder="••••" />
-              </div>
-            </div>
-            <p id="setPinError" class="hidden text-[11px] text-red-400"></p>
-          </div>
         </div>
 
         <!-- Tab 4: Backup & Publish -->
         <div id="settingsPane-backup" class="settings-pane hidden space-y-4">
-          <div class="rounded-2xl border border-gold/20 bg-obsidian/50 p-4 space-y-2">
+          <div class="rounded-2xl border border-gold/28 bg-emerald/20 p-5 space-y-2">
+            <p class="font-display text-xs tracking-[0.16em] uppercase text-goldLight">Live Auto-Sync Active</p>
+            <p class="text-xs text-sand leading-relaxed">
+              Every fragrance, photo, size, price, review, FAQ, and setting you save is <strong>automatically shown to all visitors</strong> on every phone and laptop right away. No manual copying or publishing needed.
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-gold/20 bg-obsidian/50 p-4 space-y-2 hidden">
             <div class="flex items-center justify-between text-xs">
               <span class="text-sand uppercase tracking-wider">Device Storage Usage</span>
               <span id="storageUsageText" class="text-goldLight tabular-nums">Calculating...</span>
@@ -1800,28 +1800,21 @@
             <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden">
               <div id="storageUsageBar" class="h-full w-[5%] rounded-full bg-gradient-to-r from-gold to-goldLight transition-all"></div>
             </div>
-            <p class="text-[11px] text-sand/70">Compressed photos &amp; edits auto-save in your browser&rsquo;s <code class="text-goldLight/80">localStorage</code> (~5 MB limit).</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" id="exportJsonBtn" class="btn-gold-outline py-3 px-4 rounded-xl text-xs tracking-[0.12em] uppercase cursor-pointer">
-              Export Store Data (JSON)
+              Export Backup (JSON)
             </button>
             <label for="importJsonInput" class="btn-gold-outline py-3 px-4 rounded-xl text-xs tracking-[0.12em] uppercase text-center cursor-pointer">
-              Import Store Data (JSON)
+              Import Backup (JSON)
             </label>
             <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
           </div>
 
-          <div class="rounded-2xl border border-gold/28 bg-emerald/20 p-5 space-y-3">
-            <p class="font-display text-xs tracking-[0.16em] uppercase text-goldLight">Publish Permanently to GitHub Pages</p>
-            <p class="text-xs text-sand leading-relaxed">
-              Click below to copy your ready-to-publish catalog JSON, then replace <code class="text-goldLight/90">store-data.json</code> in your GitHub repository so every visitor sees your products automatically.
-            </p>
-            <button type="button" id="copyPublishJsonBtn" class="btn-gold w-full py-3 rounded-xl text-xs font-semibold tracking-[0.14em] uppercase cursor-pointer">
-              Copy Ready-to-Publish JSON
-            </button>
-          </div>
+          <button type="button" id="copyPublishJsonBtn" class="btn-gold-outline w-full py-2.5 rounded-xl text-[11px] tracking-[0.14em] uppercase cursor-pointer">
+            Copy Store Data JSON
+          </button>
 
           <div class="pt-2 border-t border-gold/15 flex flex-wrap items-center justify-between gap-3">
             <button type="button" id="clearCatalogBtn" class="text-xs text-red-400 hover:text-red-300 cursor-pointer">
@@ -1976,6 +1969,7 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md" aria-live="polite"></div>
 
-  <script src="./app.js?v=7"></script>
+  <script type="module" src="./firebase-sync.js?v=8"></script>
+  <script src="./app.js?v=8"></script>
 </body>
 </html>

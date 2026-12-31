@@ -541,6 +541,16 @@ function doPost(e) {
     }
   }
 
+  function saveStoreCache() {
+    store.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      updateStorageMeter();
+    } catch {
+      // Cloud database is the source of truth; ignore local cache quota errors
+    }
+  }
+
   function saveCart() {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -560,7 +570,7 @@ function doPost(e) {
       }
       const savedZone = localStorage.getItem(ZONE_KEY);
       if (savedZone === 'inside' || savedZone === 'outside') deliveryZone = savedZone;
-      ownerUnlocked = sessionStorage.getItem(OWNER_SESSION_KEY) === '1';
+      ownerUnlocked = false;
     } catch {
       // Ignore storage access errors
     }
@@ -1517,65 +1527,89 @@ function doPost(e) {
     });
   }
 
-  /* ---- Owner Studio PIN Logic ---- */
+  /* ---- Owner Studio Google Sign-In Logic ---- */
+  function showSignInModalError(msg, fallbackUrl = null) {
+    const errEl = $('#pinErrorText');
+    if (errEl) errEl.textContent = msg || '';
+    const openLink = $('#ownerOpenBrowserLink');
+    if (openLink) {
+      if (fallbackUrl) {
+        openLink.href = fallbackUrl;
+        openLink.classList.remove('hidden');
+      } else {
+        openLink.classList.add('hidden');
+      }
+    }
+  }
+
   function handleOwnerToggleClick() {
     if (ownerUnlocked) {
       openSettingsModal();
       return;
     }
-    if (!store.settings.pinEnabled) {
-      unlockOwnerStudio();
-      return;
+    showSignInModalError('');
+    if (window.self !== window.top && window.AlNaqwaCloud) {
+      showSignInModalError(
+        'Popups are restricted in preview frames. Open in your browser to sign in.',
+        window.AlNaqwaCloud.getStandaloneUrl()
+      );
     }
-    pinBuffer = '';
-    $('#pinErrorText').textContent = '';
-    renderPinDots();
     openModal('pinModal');
   }
 
-  function renderPinDots() {
-    const targetLen = Math.max(4, String(store.settings.ownerPin || '1234').length);
-    $('#pinDots').innerHTML = Array.from({ length: targetLen }, (_, idx) => {
-      const filled = idx < pinBuffer.length;
-      return `<span class="w-3.5 h-3.5 rounded-full border transition-all duration-150 ${
-        filled ? 'bg-gold border-gold scale-110 shadow-[0_0_12px_rgba(212,175,55,0.6)]' : 'border-gold/35 bg-transparent'
-      }"></span>`;
-    }).join('');
-  }
-
-  function pressPinDigit(digit) {
-    const targetPin = String(store.settings.ownerPin || '1234');
-    if (pinBuffer.length >= targetPin.length) return;
-    pinBuffer += digit;
-    $('#pinErrorText').textContent = '';
-    renderPinDots();
-
-    if (pinBuffer.length === targetPin.length) {
-      setTimeout(() => {
-        if (pinBuffer === targetPin) {
-          closeModal('pinModal');
-          unlockOwnerStudio();
-        } else {
-          $('#pinErrorText').textContent = 'Incorrect PIN. Please try again.';
-          pinBuffer = '';
-          renderPinDots();
-        }
-      }, 120);
+  async function handleOwnerGoogleSignIn() {
+    const btn = $('#ownerGoogleSignInBtn');
+    const cloud = window.AlNaqwaCloud;
+    if (!cloud) {
+      showSignInModalError('Live sync is still loading. Please try again in a moment.');
+      return;
     }
-  }
-
-  function unlockOwnerStudio() {
-    ownerUnlocked = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+    }
+    showSignInModalError('');
     try {
-      sessionStorage.setItem(OWNER_SESSION_KEY, '1');
-    } catch {
-      // Ignore
+      const res = await cloud.signInOwner();
+      if (res.redirecting) return;
+      if (!res.ok) {
+        showSignInModalError(res.message || 'Sign-in did not complete.', res.needsBrowser ? res.fallbackUrl : null);
+        return;
+      }
+      closeModal('pinModal');
+      unlockOwnerStudio(res.email);
+      try {
+        const seeded = await cloud.seedIfNeeded(store);
+        if (seeded.seededProducts > 0) {
+          showToast(`Synced ${seeded.seededProducts} saved product(s) live for all visitors!`, 'success');
+        }
+      } catch (err) {
+        console.warn('Initial seed check:', err?.message || err);
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.style.opacity = '';
+      }
     }
-    applyOwnerModeUI();
-    showToast('Owner Studio unlocked', 'success');
   }
 
-  function lockOwnerStudio() {
+  function unlockOwnerStudio(email = null) {
+    ownerUnlocked = true;
+    const emailEl = $('#ownerAccountEmail');
+    if (emailEl && email) emailEl.textContent = email;
+    applyOwnerModeUI();
+    showToast('Owner Studio unlocked — live sync active', 'success');
+  }
+
+  async function lockOwnerStudio() {
+    try {
+      if (window.AlNaqwaCloud?.isOwnerSignedIn?.()) {
+        await window.AlNaqwaCloud.signOutOwner();
+      }
+    } catch {
+      // Ignore sign-out warning
+    }
     ownerUnlocked = false;
     try {
       sessionStorage.removeItem(OWNER_SESSION_KEY);
@@ -1583,7 +1617,25 @@ function doPost(e) {
       // Ignore
     }
     applyOwnerModeUI();
-    showToast('Owner Studio locked');
+    showToast('Signed out of Owner Studio');
+  }
+
+  function handleCloudWriteError(err, fallbackMsg = 'Could not save changes.') {
+    const authRes = err?.authResult;
+    if (authRes) {
+      showSignInModalError(authRes.message || 'Please sign in as the store owner.', authRes.needsBrowser ? authRes.fallbackUrl : null);
+      openModal('pinModal');
+      showToast(authRes.message || 'Owner sign-in required.', 'error');
+      return;
+    }
+    const msg = err instanceof Error ? err.message : fallbackMsg;
+    if (msg.includes('too large')) {
+      showToast(msg, 'error');
+    } else if (msg.includes('Missing or insufficient permissions')) {
+      showToast('Permission denied. Please sign in with the owner Gmail account.', 'error');
+    } else {
+      showToast(fallbackMsg, 'error');
+    }
   }
 
   /* ---- Product Add / Edit / Delete Modal ---- */
@@ -1697,7 +1749,7 @@ function doPost(e) {
     }
   }
 
-  function handleSaveProduct(e) {
+  async function handleSaveProduct(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const name = $('#prodName').value.trim();
 
@@ -1784,12 +1836,37 @@ function doPost(e) {
     const existingIdx = store.products.findIndex((p) => p.id === payload.id);
     if (existingIdx >= 0) {
       payload.createdAt = store.products[existingIdx].createdAt;
+    }
+
+    const saveBtn = $('#saveProductBtn');
+    const prevBtnText = saveBtn ? saveBtn.textContent : '';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving Live...';
+    }
+
+    try {
+      if (!window.AlNaqwaCloud) {
+        throw new Error('Live sync is still loading. Please try again in a moment.');
+      }
+      await window.AlNaqwaCloud.saveProduct(payload);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not save fragrance live. Please try again.');
+      return;
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevBtnText || 'Save Fragrance';
+      }
+    }
+
+    if (existingIdx >= 0) {
       store.products[existingIdx] = payload;
     } else {
       store.products.unshift(payload);
     }
 
-    if (!saveStore()) return;
+    saveStoreCache();
     closeModal('productModal');
 
     // Never hide a newly added/updated product behind a different category filter tab
@@ -1810,24 +1887,33 @@ function doPost(e) {
       if (col) {
         setTimeout(() => col.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       }
-      showToast(`Added "${name}" (saved on this device — publish JSON for all visitors)`, 'success');
+      showToast(`"${name}" is now LIVE for all visitors!`, 'success');
     } else {
-      showToast(`Updated "${name}"`, 'success');
+      showToast(`Updated "${name}" live for all visitors!`, 'success');
     }
   }
 
-  function deleteProduct(id) {
+  async function deleteProduct(id) {
     const idx = store.products.findIndex((p) => p.id === id);
     if (idx < 0) return;
     const removedName = store.products[idx].name;
+    try {
+      if (!window.AlNaqwaCloud) {
+        throw new Error('Live sync is still loading.');
+      }
+      await window.AlNaqwaCloud.deleteProduct(id);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not delete fragrance.');
+      return;
+    }
     store.products.splice(idx, 1);
     cart = cart.filter((item) => item.productId !== id);
     saveCart();
-    saveStore();
+    saveStoreCache();
     closeModal('productModal');
     renderProducts();
     renderCart();
-    showToast(`Deleted "${removedName}"`);
+    showToast(`Deleted "${removedName}" live`);
   }
 
   /* ---- Store Settings Modal ---- */
@@ -1935,11 +2021,11 @@ function doPost(e) {
     setVal('#setWaFabMessage', s.waFabMessage, d.waFabMessage);
     $('#setWebhookEnabled').checked = s.webhookEnabled === true;
     $('#setWebhookUrl').value = s.webhookUrl || '';
-    $('#setPinEnabled').checked = Boolean(s.pinEnabled);
     $('#setShowNavbarStudio').checked = s.showNavbarStudio === true;
-    $('#setNewPin').value = '';
-    $('#setConfirmPin').value = '';
-    $('#setPinError').classList.add('hidden');
+    const ownerEmailEl = $('#ownerAccountEmail');
+    if (ownerEmailEl) {
+      ownerEmailEl.textContent = window.AlNaqwaCloud?.getCurrentUserEmail?.() || 'Owner account';
+    }
     $('#clearCatalogConfirm').classList.add('hidden');
     $('#clearCatalogBtn').classList.remove('hidden');
 
@@ -1976,31 +2062,13 @@ function doPost(e) {
     });
   }
 
-  function handleSaveSettings() {
+  async function handleSaveSettings() {
     const d = DEFAULT_STORE.settings;
     const getText = (sel, fallback) => {
       const el = $(sel);
       const val = el ? el.value.trim() : '';
       return val || fallback;
     };
-
-    const newPin = $('#setNewPin').value.trim();
-    const confirmPin = $('#setConfirmPin').value.trim();
-    if (newPin || confirmPin) {
-      if (!/^\d{4,6}$/.test(newPin)) {
-        switchSettingsTab('security');
-        $('#setPinError').textContent = 'PIN must be 4 to 6 digits.';
-        $('#setPinError').classList.remove('hidden');
-        return;
-      }
-      if (newPin !== confirmPin) {
-        switchSettingsTab('security');
-        $('#setPinError').textContent = 'PIN confirmation does not match.';
-        $('#setPinError').classList.remove('hidden');
-        return;
-      }
-      store.settings.ownerPin = newPin;
-    }
 
     // Brand & Hero
     store.settings.heroEyebrow = getText('#setHeroEyebrow', d.heroEyebrow);
@@ -2093,16 +2161,41 @@ function doPost(e) {
     store.settings.waFabMessage = getText('#setWaFabMessage', d.waFabMessage);
     store.settings.webhookEnabled = $('#setWebhookEnabled').checked;
     store.settings.webhookUrl = sanitizeUrl($('#setWebhookUrl').value.trim(), true);
-    store.settings.pinEnabled = $('#setPinEnabled').checked;
     store.settings.showNavbarStudio = $('#setShowNavbarStudio').checked;
 
-    store.version = 5;
-    if (!saveStore()) return;
+    store.version = 6;
+
+    const saveBtn = $('#saveSettingsBtn');
+    const prevText = saveBtn ? saveBtn.textContent : '';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving Live...';
+    }
+    try {
+      if (!window.AlNaqwaCloud) {
+        throw new Error('Live sync is still loading.');
+      }
+      await window.AlNaqwaCloud.savePublicSettings(store.settings);
+      await window.AlNaqwaCloud.savePrivateSettings({
+        webhookEnabled: store.settings.webhookEnabled,
+        webhookUrl: store.settings.webhookUrl,
+      });
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not save settings live.');
+      return;
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevText || 'Save Settings';
+      }
+    }
+
+    saveStoreCache();
     applyBrandSettings();
     applyOwnerModeUI();
     renderCart();
     closeModal('settingsModal');
-    showToast('Store settings saved', 'success');
+    showToast('Settings saved live for all visitors!', 'success');
   }
 
   /* ---- Verified Customer Reviews (CRUD + Render) ---- */
@@ -2258,7 +2351,7 @@ function doPost(e) {
     openModal('reviewModal');
   }
 
-  function handleSaveReview(e) {
+  async function handleSaveReview(e) {
     e.preventDefault();
     const name = $('#revName').value.trim();
     const text = $('#revText').value.trim();
@@ -2278,22 +2371,39 @@ function doPost(e) {
       photo: sanitizeUrl(finalPhoto, true),
     };
     const idx = store.reviews.findIndex((r) => r.id === payload.id);
+    if (idx >= 0) payload.createdAt = store.reviews[idx].createdAt;
+
+    try {
+      if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+      await window.AlNaqwaCloud.saveReview(payload);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not save review live.');
+      return;
+    }
+
     if (idx >= 0) store.reviews[idx] = payload;
     else store.reviews.unshift(payload);
 
-    if (!saveStore()) return;
+    saveStoreCache();
     closeModal('reviewModal');
     renderReviews();
     renderSettingsReviewsList();
-    showToast(idx >= 0 ? 'Review updated' : 'Review added', 'success');
+    showToast(idx >= 0 ? 'Review updated live!' : 'Review added live!', 'success');
   }
 
-  function deleteReview(id) {
+  async function deleteReview(id) {
+    try {
+      if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+      await window.AlNaqwaCloud.deleteReview(id);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not delete review.');
+      return;
+    }
     store.reviews = store.reviews.filter((r) => r.id !== id);
-    saveStore();
+    saveStoreCache();
     renderReviews();
     renderSettingsReviewsList();
-    showToast('Review removed');
+    showToast('Review removed live');
   }
 
   function renderSettingsReviewsList() {
@@ -2420,7 +2530,7 @@ function doPost(e) {
     openModal('faqModal');
   }
 
-  function handleSaveFaq(e) {
+  async function handleSaveFaq(e) {
     e.preventDefault();
     const question = $('#faqQuestion').value.trim();
     const answer = $('#faqAnswer').value.trim();
@@ -2430,22 +2540,40 @@ function doPost(e) {
     }
     const payload = { id: $('#faqId').value || 'faq-' + generateId(), question, answer };
     const idx = store.faqs.findIndex((f) => f.id === payload.id);
+    const sortOrder = idx >= 0 ? idx : store.faqs.length;
+    if (idx >= 0) payload.createdAt = store.faqs[idx].createdAt;
+
+    try {
+      if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+      await window.AlNaqwaCloud.saveFaq(payload, sortOrder);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not save FAQ live.');
+      return;
+    }
+
     if (idx >= 0) store.faqs[idx] = payload;
     else store.faqs.push(payload);
 
-    if (!saveStore()) return;
+    saveStoreCache();
     closeModal('faqModal');
     renderFaqs();
     renderSettingsFaqList();
-    showToast(idx >= 0 ? 'FAQ updated' : 'FAQ added', 'success');
+    showToast(idx >= 0 ? 'FAQ updated live!' : 'FAQ added live!', 'success');
   }
 
-  function deleteFaq(id) {
+  async function deleteFaq(id) {
+    try {
+      if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+      await window.AlNaqwaCloud.deleteFaq(id);
+    } catch (err) {
+      handleCloudWriteError(err, 'Could not delete FAQ.');
+      return;
+    }
     store.faqs = store.faqs.filter((f) => f.id !== id);
-    saveStore();
+    saveStoreCache();
     renderFaqs();
     renderSettingsFaqList();
-    showToast('FAQ removed');
+    showToast('FAQ removed live');
   }
 
   function renderSettingsFaqList() {
@@ -2501,22 +2629,29 @@ function doPost(e) {
   function handleImportJson(file) {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result));
         if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
           throw new Error('Invalid backup format.');
         }
-        store = mergeStoreData(parsed);
+        const merged = mergeStoreData(parsed);
+        if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+        await window.AlNaqwaCloud.importFullStore(merged);
+        store = merged;
         pruneCart();
-        if (!saveStore()) return;
+        saveStoreCache();
         applyBrandSettings();
         renderProducts();
         renderCart();
         openSettingsModal('backup');
-        showToast(`Imported ${store.products.length} fragrance(s)`, 'success');
-      } catch {
-        showToast('Invalid JSON file. Please choose a valid Al Naqwa backup.', 'error');
+        showToast(`Imported ${store.products.length} fragrance(s) live for all visitors!`, 'success');
+      } catch (err) {
+        if (err?.authResult || String(err?.message || '').includes('too large')) {
+          handleCloudWriteError(err, 'Could not import backup live.');
+        } else {
+          showToast('Invalid JSON file. Please choose a valid Al Naqwa backup.', 'error');
+        }
       }
     };
     reader.readAsText(file);
@@ -3142,35 +3277,23 @@ function doPost(e) {
       $('#codAddressError').classList.add('hidden');
     });
 
-    // PIN keypad clicks
-    $$('[data-pin-key]').forEach((btn) => {
-      btn.addEventListener('click', () => pressPinDigit(btn.getAttribute('data-pin-key')));
-    });
-    $$('[data-pin-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-pin-action');
-        if (action === 'clear') pinBuffer = '';
-        if (action === 'back') pinBuffer = pinBuffer.slice(0, -1);
-        $('#pinErrorText').textContent = '';
-        renderPinDots();
+    // Owner Studio Google Sign-In / Sign-Out
+    const googleSignInBtn = $('#ownerGoogleSignInBtn');
+    if (googleSignInBtn) {
+      googleSignInBtn.addEventListener('click', handleOwnerGoogleSignIn);
+    }
+    const ownerSignOutBtn = $('#ownerSignOutBtn');
+    if (ownerSignOutBtn) {
+      ownerSignOutBtn.addEventListener('click', async () => {
+        closeModal('settingsModal');
+        await lockOwnerStudio();
       });
-    });
+    }
 
-    // Keyboard support for PIN modal + Escape close for modals/drawer
+    // Escape close for modals/drawer
     document.addEventListener('keydown', (e) => {
-      if (!$('#pinModal').classList.contains('hidden')) {
-        if (/^\d$/.test(e.key)) {
-          pressPinDigit(e.key);
-        } else if (e.key === 'Backspace') {
-          pinBuffer = pinBuffer.slice(0, -1);
-          renderPinDots();
-        } else if (e.key === 'Escape') {
-          closeModal('pinModal');
-        }
-        return;
-      }
-
       if (e.key === 'Escape') {
+        if (!$('#pinModal').classList.contains('hidden')) return closeModal('pinModal');
         if (!$('#copyFallbackModal').classList.contains('hidden')) return closeModal('copyFallbackModal');
         if (!$('#reviewModal').classList.contains('hidden')) return closeModal('reviewModal');
         if (!$('#faqModal').classList.contains('hidden')) return closeModal('faqModal');
@@ -3201,7 +3324,7 @@ function doPost(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        currentProductImage = await compressImageFile(file, { maxDim: 860, quality: 0.78 });
+        currentProductImage = await compressImageFile(file, { maxDim: 720, quality: 0.72 });
         $('#prodImageUrl').value = '';
         renderProductImagePreview();
         showToast('Photo ready & optimized for mobile', 'success');
@@ -3284,30 +3407,38 @@ function doPost(e) {
       if (!file) return;
       try {
         const dataUrl = await compressImageFile(file, {
-          maxDim: 720,
-          quality: 0.85,
+          maxDim: 560,
+          quality: 0.78,
           preserveTransparency: true,
         });
+        const nextSettings = { ...store.settings, customLogoDataUrl: dataUrl };
+        if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+        await window.AlNaqwaCloud.savePublicSettings(nextSettings);
         store.settings.customLogoDataUrl = dataUrl;
-        if (saveStore()) {
-          applyBrandSettings();
-          renderProducts();
-          renderCart();
-          showToast('Brand logo updated across the site', 'success');
-        }
+        saveStoreCache();
+        applyBrandSettings();
+        renderProducts();
+        renderCart();
+        showToast('Brand logo updated live across the site!', 'success');
       } catch (err) {
-        showToast(err.message || 'Logo upload failed.', 'error');
+        handleCloudWriteError(err, err.message || 'Logo upload failed.');
       }
       e.target.value = '';
     });
 
-    $('#resetLogoBtn').addEventListener('click', () => {
-      store.settings.customLogoDataUrl = null;
-      if (saveStore()) {
+    $('#resetLogoBtn').addEventListener('click', async () => {
+      try {
+        const nextSettings = { ...store.settings, customLogoDataUrl: null };
+        if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+        await window.AlNaqwaCloud.savePublicSettings(nextSettings);
+        store.settings.customLogoDataUrl = null;
+        saveStoreCache();
         applyBrandSettings();
         renderProducts();
         renderCart();
-        showToast('Restored default Al Naqwa logo');
+        showToast('Restored default Al Naqwa logo live');
+      } catch (err) {
+        handleCloudWriteError(err, 'Could not reset logo.');
       }
     });
 
@@ -3321,11 +3452,11 @@ function doPost(e) {
       const json = buildPublishJson();
       const copied = await copyText(
         json,
-        'Ready-to-Publish store-data.json',
-        'Copy this JSON and save it into store-data.json in your GitHub repository to publish your catalog to all visitors:'
+        'Store Data JSON Backup',
+        'Copy this JSON as a personal backup of your live catalog:'
       );
       if (copied) {
-        showToast('Ready-to-publish JSON copied! Paste into store-data.json', 'success');
+        showToast('Store data JSON copied!', 'success');
       }
     });
 
@@ -3338,16 +3469,23 @@ function doPost(e) {
       $('#clearCatalogConfirm').classList.add('hidden');
       $('#clearCatalogBtn').classList.remove('hidden');
     });
-    $('#clearCatalogYesBtn').addEventListener('click', () => {
+    $('#clearCatalogYesBtn').addEventListener('click', async () => {
+      try {
+        if (!window.AlNaqwaCloud) throw new Error('Live sync is still loading.');
+        await window.AlNaqwaCloud.clearAllProducts();
+      } catch (err) {
+        handleCloudWriteError(err, 'Could not clear products.');
+        return;
+      }
       store.products = [];
       cart = [];
       saveCart();
-      saveStore();
+      saveStoreCache();
       renderProducts();
       renderCart();
       $('#clearCatalogConfirm').classList.add('hidden');
       $('#clearCatalogBtn').classList.remove('hidden');
-      showToast('All products cleared');
+      showToast('All products cleared live');
     });
 
     // Copy Fallback Modal button
@@ -3553,6 +3691,93 @@ function doPost(e) {
     }
   }
 
+  /* ---- Real-Time Cloud Sync Wiring ---- */
+  function waitForCloudModule(timeoutMs = 5000) {
+    if (window.AlNaqwaCloud) return Promise.resolve(window.AlNaqwaCloud);
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const timer = setInterval(() => {
+        if (window.AlNaqwaCloud) {
+          clearInterval(timer);
+          resolve(window.AlNaqwaCloud);
+        } else if (Date.now() - start >= timeoutMs) {
+          clearInterval(timer);
+          resolve(null);
+        }
+      }, 40);
+    });
+  }
+
+  async function initLiveCloudSync() {
+    const cloud = await waitForCloudModule();
+    if (!cloud) return;
+
+    let cloudProductsLoaded = false;
+    let cloudReviewsLoaded = false;
+    let cloudFaqsLoaded = false;
+
+    try {
+      await cloud.init({
+        onAuthChange({ isOwner, email }) {
+          ownerUnlocked = Boolean(isOwner);
+          const emailEl = $('#ownerAccountEmail');
+          if (emailEl) emailEl.textContent = email || 'Owner account';
+          applyOwnerModeUI();
+          if (isOwner) {
+            closeModal('pinModal');
+            // Seed default settings/FAQs & migrate any localStorage items on first owner login
+            cloud.seedIfNeeded(store).catch((err) => {
+              console.warn('Seed skipped:', err?.message || err);
+            });
+          }
+        },
+        onPublicSettings(remoteSettings) {
+          if (!remoteSettings) return;
+          store = mergeStoreData({
+            ...store,
+            settings: { ...store.settings, ...remoteSettings },
+          });
+          applyBrandSettings();
+          applyOwnerModeUI();
+          renderCart();
+          saveStoreCache();
+        },
+        onPrivateSettings(priv) {
+          if (!priv) return;
+          store.settings.webhookEnabled = Boolean(priv.webhookEnabled);
+          store.settings.webhookUrl = sanitizeUrl(priv.webhookUrl || '', true);
+          saveStoreCache();
+        },
+        onProducts(list) {
+          cloudProductsLoaded = true;
+          store.products = mergeStoreData({ ...store, products: list }).products;
+          pruneCart();
+          renderProducts();
+          renderCart();
+          saveStoreCache();
+        },
+        onReviews(list) {
+          cloudReviewsLoaded = true;
+          store.reviews = mergeStoreData({ ...store, reviews: list }).reviews;
+          renderReviews();
+          renderSettingsReviewsList();
+          saveStoreCache();
+        },
+        onFaqs(list) {
+          cloudFaqsLoaded = true;
+          if (list.length > 0 || cloudProductsLoaded || cloudReviewsLoaded) {
+            store.faqs = list.length > 0 ? mergeStoreData({ ...store, faqs: list }).faqs : store.faqs;
+          }
+          renderFaqs();
+          renderSettingsFaqList();
+          if (cloudFaqsLoaded) saveStoreCache();
+        },
+      });
+    } catch (err) {
+      console.warn('Live cloud sync unavailable:', err?.message || err);
+    }
+  }
+
   /* ---- Bootstrap ---- */
   async function init() {
     initPreloader();
@@ -3563,15 +3788,16 @@ function doPost(e) {
     bindEvents();
     initScrollEffects();
     initEmberCanvas();
+    initLiveCloudSync();
 
-    // Secret ?studio URL parameter opens Owner Studio PIN modal directly
+    // Secret ?studio URL parameter opens Owner Studio sign-in modal directly
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.has('studio') && !ownerUnlocked) {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         setTimeout(() => {
           if (!ownerUnlocked) handleOwnerToggleClick();
-        }, reduced ? 200 : 1320);
+        }, reduced ? 220 : 1350);
       }
     } catch {
       // Ignore URL parsing issues
