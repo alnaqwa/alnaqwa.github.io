@@ -837,7 +837,9 @@ function doPost(e) {
         img.src = customLogo;
         img.classList.add('logo-custom-blend');
       } else {
-        img.src = kind === 'crest' ? './logo-crest.png' : './logo.png';
+        if (kind === 'crest-light') img.src = './logo-crest-light.png';
+        else if (kind === 'full-light') img.src = './logo-light.png';
+        else img.src = kind === 'crest' ? './logo-crest.png' : './logo.png';
         img.classList.remove('logo-custom-blend');
       }
     });

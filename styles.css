@@ -1323,3 +1323,642 @@ html.page-ready .hero-divider-draw {
     display: none;
   }
 }
+
+/* ==========================================================================
+   MAISON IVORY & BOTANICAL EMERALD — Standard, Elegant & Cinematic Theme (v9)
+   Balances luminous warm ivory & porcelain-white readability with rich
+   botanical emerald-espresso cinematic anchor bands (Hero, Privé, Footer).
+   ========================================================================== */
+
+:root {
+  --canvas: #faf7f2;
+  --linen: #f2ece1;
+  --porcelain: #ffffff;
+  --ink: #1f1a15;
+  --ink-muted: #5e5448;
+  --ink-soft: #7b7063;
+  --bronze: #8e6615;
+  --bronze-deep: #6f4e0d;
+  --bronze-bright: #b88b2e;
+  --emerald-cinematic: #13281f;
+  --emerald-deep: #0f2019;
+  --espresso-cinematic: #1f1914;
+  --ivory-light: #f6f1e8;
+  --sand-light: #cfc4b3;
+  --gold-champagne: #e6c87a;
+  --border-gold-light: rgba(158, 116, 30, 0.22);
+  --border-gold-strong: rgba(158, 116, 30, 0.48);
+}
+
+html,
+body {
+  background-color: var(--canvas) !important;
+  color: var(--ink) !important;
+}
+
+/* Soft paper grain on warm ivory canvas */
+body::before {
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(142, 102, 21, 0.42) 0.55px, transparent 0.55px);
+}
+
+/* Crisp luxury scrollbar on light ivory */
+::-webkit-scrollbar-track {
+  background: #f2ece1;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(158, 116, 30, 0.35);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(158, 116, 30, 0.6);
+}
+
+/* Readable light-theme semantic typography defaults */
+.text-ivory,
+.text-ivory\/80,
+.text-ivory\/75,
+.text-ivory\/70 { color: var(--ink) !important; }
+.text-sand { color: var(--ink-muted) !important; }
+.text-sand\/80, .text-sand\/75, .text-sand\/70 { color: #675d50 !important; }
+.text-sand\/65, .text-sand\/60, .text-sand\/55, .text-sand\/50 { color: #7c7163 !important; }
+.text-ivory\/85, .text-ivory\/90, .text-ivory\/95 { color: var(--ink) !important; }
+.text-goldLight, .text-goldLight\/90, .text-goldLight\/85, .text-goldLight\/80 { color: var(--bronze) !important; }
+.text-gold, .text-gold\/90 { color: #9c721c !important; }
+.text-gold-foil {
+  background: linear-gradient(135deg, #b88b2e 0%, #8e6615 48%, #6d4d0e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+.gold-divider {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(158, 116, 30, 0.16) 20%,
+    rgba(184, 139, 46, 0.55) 50%,
+    rgba(158, 116, 30, 0.16) 80%,
+    transparent 100%
+  );
+}
+
+/* ---- Frosted Pearl-Ivory Sticky Navbar ---- */
+.glass-nav {
+  background: rgba(250, 247, 242, 0.88) !important;
+  border-bottom: 1px solid rgba(158, 116, 30, 0.18) !important;
+}
+.glass-nav.scrolled {
+  background: rgba(250, 247, 242, 0.96) !important;
+  border-bottom-color: rgba(158, 116, 30, 0.3) !important;
+  box-shadow: 0 10px 30px -16px rgba(31, 26, 21, 0.22) !important;
+}
+#mobileNav {
+  background: rgba(250, 247, 242, 0.98) !important;
+  border-top-color: rgba(158, 116, 30, 0.2) !important;
+}
+#siteHeader .logo-blend {
+  filter: drop-shadow(0 2px 6px rgba(142, 102, 21, 0.12));
+}
+#siteHeader #ownerToggleBtn {
+  background: rgba(242, 236, 225, 0.85) !important;
+  border-color: rgba(158, 116, 30, 0.32) !important;
+  color: var(--ink) !important;
+}
+#siteHeader #openCartBtn {
+  background: #ffffff !important;
+  border-color: rgba(158, 116, 30, 0.3) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 4px 14px -8px rgba(31, 26, 21, 0.2);
+}
+#siteHeader #openCartBtn:hover {
+  border-color: var(--bronze-bright) !important;
+  color: var(--bronze) !important;
+}
+#cartBadge {
+  background: linear-gradient(135deg, #13281f 0%, #1d3c2e 100%) !important;
+  color: #f3dfa2 !important;
+  border: 1px solid rgba(230, 200, 122, 0.45);
+}
+
+/* ---- Owner Toolbar (Refined Deep Emerald-Espresso Ribbon) ---- */
+#ownerToolbar {
+  background: linear-gradient(90deg, #1b1611 0%, #122920 50%, #1b1611 100%) !important;
+  border-top: 1px solid rgba(230, 200, 122, 0.28) !important;
+}
+#ownerToolbar,
+#ownerToolbar span,
+#ownerToolbar svg {
+  color: #f3dfa2 !important;
+}
+#ownerToolbar .text-sand {
+  color: #d6cbb9 !important;
+}
+#ownerToolbar .btn-gold-outline {
+  color: #f6f1e8 !important;
+  border-color: rgba(230, 200, 122, 0.45) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+#ownerToolbar #toolbarLockBtn {
+  color: #e6dccb !important;
+  border-color: rgba(230, 200, 122, 0.3) !important;
+}
+
+/* ---- CINEMATIC DARK ANCHOR BANDS (Hero, Preloader, Privé Circle, Footer, Velvet Frames) ---- */
+#preloader {
+  background: radial-gradient(ellipse at center, #1b2f25 0%, #111c17 58%, #16120e 100%) !important;
+}
+
+#hero.hero-atmosphere {
+  background:
+    radial-gradient(ellipse 56% 46% at 50% 24%, rgba(230, 200, 122, 0.2) 0%, rgba(19, 40, 31, 0.1) 48%, transparent 74%),
+    radial-gradient(ellipse 68% 58% at 15% 40%, rgba(28, 61, 47, 0.72) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 52% at 86% 74%, rgba(44, 34, 24, 0.78) 0%, transparent 64%),
+    linear-gradient(170deg, #152b22 0%, #1b1814 55%, #12241c 100%) !important;
+  box-shadow: inset 0 -1px 0 rgba(212, 175, 55, 0.25);
+}
+
+#hero .hero-logo-halo {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(243, 223, 162, 0.32) 0%,
+    rgba(212, 175, 55, 0.12) 45%,
+    transparent 74%
+  );
+}
+
+#prive > div {
+  background:
+    radial-gradient(ellipse 62% 55% at 22% 18%, rgba(230, 200, 122, 0.14) 0%, transparent 60%),
+    linear-gradient(135deg, #142b22 0%, #1d1813 56%, #13251d 100%) !important;
+  border-color: rgba(212, 175, 55, 0.38) !important;
+  box-shadow: 0 32px 72px -28px rgba(19, 40, 31, 0.45);
+}
+
+footer {
+  background:
+    radial-gradient(ellipse 60% 48% at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 65%),
+    linear-gradient(180deg, #14241d 0%, #161310 100%) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.32) !important;
+  padding-bottom: 5.5rem !important;
+}
+@media (min-width: 640px) {
+  footer {
+    padding-bottom: 6.25rem !important;
+  }
+}
+
+.velvet-surface {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(230, 200, 122, 0.16) 0%, transparent 62%),
+    radial-gradient(circle at 20% 85%, rgba(28, 61, 47, 0.72) 0%, transparent 66%),
+    linear-gradient(155deg, #1a2f25 0%, #161411 60%, #11241c 100%) !important;
+}
+
+/* Preserve bright ivory & champagne-gold text inside dark cinematic anchor blocks */
+#hero .text-ivory,
+#prive .text-ivory,
+footer .text-ivory,
+.velvet-surface .text-ivory {
+  color: var(--ivory-light) !important;
+}
+#hero .text-sand,
+#hero .text-sand\/80,
+#hero .text-sand\/70,
+#prive .text-sand,
+footer .text-sand,
+footer .text-sand\/80,
+footer .text-sand\/70,
+footer .text-sand\/55,
+.velvet-surface .text-sand {
+  color: var(--sand-light) !important;
+}
+#hero .text-goldLight,
+#hero .text-goldLight\/85,
+#prive .text-goldLight,
+#prive .text-goldLight\/90,
+footer .text-goldLight,
+footer .text-goldLight\/90,
+.velvet-surface .text-goldLight,
+.velvet-surface .text-goldLight\/90 {
+  color: var(--gold-champagne) !important;
+}
+#hero .text-gold,
+#prive .text-gold,
+footer .text-gold,
+.velvet-surface .text-gold {
+  color: #dfbe60 !important;
+}
+#hero .text-gold-foil,
+#prive .text-gold-foil,
+footer .text-gold-foil {
+  background: linear-gradient(135deg, #f8e9b8 0%, #e6c87a 32%, #d4af37 64%, #b58d27 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#hero .btn-gold-outline,
+#prive .btn-gold-outline,
+footer .btn-gold-outline,
+.velvet-surface .btn-gold-outline {
+  color: #f3dfa2 !important;
+  border-color: rgba(230, 200, 122, 0.55) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+#hero .btn-gold-outline:hover,
+#prive .btn-gold-outline:hover,
+footer .btn-gold-outline:hover,
+.velvet-surface .btn-gold-outline:hover {
+  background: rgba(230, 200, 122, 0.14) !important;
+  border-color: rgba(243, 223, 162, 0.85) !important;
+}
+#hero .gold-divider,
+#prive .gold-divider,
+footer .gold-divider {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.25) 20%,
+    rgba(243, 223, 162, 0.72) 50%,
+    rgba(212, 175, 55, 0.25) 80%,
+    transparent 100%
+  );
+}
+#prive .text-ivory\/90 { color: #f6f1e8 !important; }
+#prive .border-gold\/25 { border-color: rgba(230, 200, 122, 0.32) !important; }
+
+/* Keep image overlay pills inside product card thumbnails crisp dark-glass */
+.product-card .aspect-\[4\/5\] > span.text-goldLight,
+.product-card .aspect-\[4\/5\] > span.text-ivory\/90,
+#detailModal .aspect-\[4\/5\] > span.text-goldLight {
+  background: rgba(18, 36, 28, 0.86) !important;
+  color: #f3dfa2 !important;
+  border-color: rgba(230, 200, 122, 0.45) !important;
+}
+
+/* ---- Light Editorial Section Bands ---- */
+#compare {
+  background: linear-gradient(180deg, #faf7f2 0%, #f4eee4 50%, #faf7f2 100%) !important;
+}
+#craft {
+  background: linear-gradient(180deg, #f3ede2 0%, #ebe2d3 52%, #f4eee4 100%) !important;
+  border-top: 1px solid rgba(158, 116, 30, 0.14);
+  border-bottom: 1px solid rgba(158, 116, 30, 0.14);
+}
+#collection,
+#reviews,
+#trustBar {
+  background-color: #faf7f2;
+}
+#faq {
+  background: transparent;
+}
+#compare .watermark-crest-subtle,
+#craft .watermark-crest {
+  opacity: 0.055 !important;
+}
+
+/* ---- Buttons (High-Contrast Antique Gold & Emerald) ---- */
+.btn-gold {
+  background: linear-gradient(125deg, #b88b2e 0%, #d4af37 46%, #e3c267 100%) !important;
+  color: #17120b !important;
+  box-shadow: 0 10px 24px -10px rgba(142, 102, 21, 0.42);
+}
+.btn-gold:hover {
+  box-shadow: 0 14px 30px -10px rgba(142, 102, 21, 0.52);
+}
+.btn-gold-outline {
+  border-color: rgba(158, 116, 30, 0.45) !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: var(--ink) !important;
+}
+.btn-gold-outline:hover {
+  background: #f4ece0 !important;
+  border-color: rgba(158, 116, 30, 0.8) !important;
+  color: var(--bronze-deep) !important;
+}
+
+/* ---- Comparison Cards (Airy Parchment vs Porcelain White + Gold) ---- */
+.compare-vs-badge {
+  background: linear-gradient(135deg, #13281f 0%, #1d3c2e 100%) !important;
+  border: 1.5px solid rgba(230, 200, 122, 0.7) !important;
+  box-shadow: 0 10px 24px -6px rgba(19, 40, 31, 0.42) !important;
+}
+.compare-vs-badge span {
+  color: #f3dfa2 !important;
+}
+
+.compare-card-local {
+  background: #f2ede4 !important;
+  border: 1px solid rgba(110, 96, 78, 0.22) !important;
+  box-shadow: 0 14px 34px -22px rgba(31, 26, 21, 0.16);
+}
+.compare-card-local h3 {
+  color: #2c241d !important;
+}
+.compare-card-local .compare-row,
+.compare-card-local .compare-row-local {
+  background: #fbf9f5 !important;
+  border: 1px solid rgba(110, 96, 78, 0.16) !important;
+}
+.compare-card-local .compare-row-local span:last-child {
+  color: #4f453a !important;
+}
+.compare-card-local .compare-row-local:hover {
+  background: #ffffff !important;
+  border-color: rgba(110, 96, 78, 0.32) !important;
+}
+.compare-icon-local {
+  background: rgba(110, 96, 78, 0.12) !important;
+  color: #5f5346 !important;
+  border-color: rgba(110, 96, 78, 0.24) !important;
+}
+
+.compare-card-naqwa {
+  background: linear-gradient(155deg, #ffffff 0%, #fcf8f0 68%, #f1f6f3 100%) !important;
+  border: 1.5px solid rgba(184, 139, 46, 0.55) !important;
+  box-shadow: 0 24px 56px -22px rgba(19, 40, 31, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+}
+.compare-card-naqwa:hover {
+  border-color: rgba(158, 116, 30, 0.82) !important;
+  box-shadow: 0 28px 64px -20px rgba(19, 40, 31, 0.26) !important;
+}
+.compare-card-naqwa .compare-row,
+.compare-card-naqwa .compare-row-naqwa {
+  background: #f8f3e9 !important;
+  border: 1px solid rgba(184, 139, 46, 0.28) !important;
+}
+.compare-card-naqwa .compare-row-naqwa span:last-child {
+  color: #1f1a15 !important;
+  font-weight: 500;
+}
+.compare-row-naqwa:hover {
+  background: #fffaf0 !important;
+  border-color: rgba(184, 139, 46, 0.55) !important;
+}
+.compare-icon-naqwa {
+  background: linear-gradient(135deg, #13281f 0%, #1d3c2f 100%) !important;
+  color: #f3dfa2 !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+}
+.compare-bar-track {
+  background: rgba(31, 26, 21, 0.09) !important;
+}
+.compare-bar-fill:not(.compare-bar-gold) {
+  background: linear-gradient(90deg, #b5aa9a 0%, #8f8272 100%) !important;
+}
+.compare-bar-gold {
+  background: linear-gradient(90deg, #8e6615 0%, #b88b2e 50%, #e0be62 100%) !important;
+}
+
+/* ---- Porcelain White Elevated Cards (Trust, Craft, Product, Reviews, FAQ) ---- */
+.trust-card,
+.atelier-card,
+.product-card,
+.review-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(158, 116, 30, 0.2) !important;
+  box-shadow: 0 14px 36px -22px rgba(31, 26, 21, 0.2) !important;
+}
+.trust-card:hover,
+.atelier-card:hover,
+.product-card:hover,
+.review-card:hover {
+  border-color: rgba(158, 116, 30, 0.5) !important;
+  box-shadow: 0 22px 48px -20px rgba(31, 26, 21, 0.24), 0 0 24px -14px rgba(184, 139, 46, 0.28) !important;
+}
+.trust-icon-ring {
+  background: linear-gradient(135deg, #13281f 0%, #1c3a2d 100%) !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  color: #f3dfa2 !important;
+}
+.trust-icon-ring svg {
+  color: #f3dfa2 !important;
+}
+
+/* Craft numbered badge contrast */
+.atelier-card .font-display.text-2xl,
+.atelier-card .text-goldLight.border {
+  color: var(--bronze) !important;
+}
+
+/* Category Tabs */
+.cat-tab {
+  background: #ffffff !important;
+  border-color: rgba(158, 116, 30, 0.26) !important;
+  color: var(--ink-muted) !important;
+}
+.cat-tab:hover {
+  border-color: var(--bronze-bright) !important;
+  color: var(--ink) !important;
+}
+.cat-tab.active {
+  background: linear-gradient(135deg, #13281f 0%, #1f3e31 100%) !important;
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  color: #f3dfa2 !important;
+  box-shadow: 0 10px 22px -10px rgba(19, 40, 31, 0.45) !important;
+}
+
+/* Size & Price Cards on Light Product Cards & Quick-View */
+.size-card {
+  background: #faf7f2 !important;
+  border: 1px solid rgba(158, 116, 30, 0.24) !important;
+}
+.size-card:hover {
+  background: #ffffff !important;
+  border-color: rgba(158, 116, 30, 0.55) !important;
+}
+.size-card.active {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f6f3 100%) !important;
+  border-color: #13281f !important;
+  box-shadow: 0 0 0 1px rgba(19, 40, 31, 0.25), 0 8px 18px -10px rgba(19, 40, 31, 0.26) !important;
+}
+.size-card-dot {
+  border-color: rgba(94, 84, 72, 0.45) !important;
+}
+.size-card.active .size-card-dot {
+  border-color: #13281f !important;
+  background: radial-gradient(circle, #e6c87a 0%, #b88b2e 55%, #13281f 75%) !important;
+  box-shadow: 0 0 8px rgba(184, 139, 46, 0.4);
+}
+.size-card-ml { color: var(--ink) !important; }
+.size-card.active .size-card-ml { color: #13281f !important; }
+.size-card-price { color: var(--ink-muted) !important; }
+.size-card.active .size-card-price { color: var(--bronze-deep) !important; }
+
+.size-pill {
+  background: #faf7f2 !important;
+  border-color: rgba(158, 116, 30, 0.28) !important;
+  color: var(--ink-muted) !important;
+}
+.size-pill.active {
+  background: #13281f !important;
+  border-color: #13281f !important;
+  color: #f3dfa2 !important;
+}
+.mood-chip {
+  background: #eef4f1 !important;
+  border-color: rgba(19, 40, 31, 0.16) !important;
+  color: #1c3d30 !important;
+}
+
+/* Performance meters */
+.perf-bar-track,
+.free-ship-track {
+  background: rgba(31, 26, 21, 0.09) !important;
+}
+.perf-bar-fill,
+.free-ship-fill {
+  background: linear-gradient(90deg, #8e6615 0%, #b88b2e 55%, #e3c267 100%) !important;
+}
+
+/* FAQ Accordion */
+.faq-item {
+  background: #ffffff !important;
+  border: 1px solid rgba(158, 116, 30, 0.2) !important;
+  box-shadow: 0 10px 26px -20px rgba(31, 26, 21, 0.18);
+}
+.faq-item:hover {
+  border-color: rgba(158, 116, 30, 0.45) !important;
+}
+.faq-item.open {
+  background: linear-gradient(155deg, #ffffff 0%, #f5f1e8 100%) !important;
+  border-color: rgba(158, 116, 30, 0.55) !important;
+  box-shadow: 0 18px 34px -22px rgba(31, 26, 21, 0.22) !important;
+}
+.faq-item.open .faq-icon {
+  color: var(--bronze) !important;
+}
+
+/* ---- Cart Drawer & All Modals (Bright Porcelain Ivory) ---- */
+.glass-drawer {
+  background: linear-gradient(180deg, #ffffff 0%, #faf7f2 65%, #f4eee4 100%) !important;
+  color: var(--ink) !important;
+}
+#cartDrawer,
+#productModal .modal-panel,
+#settingsModal .modal-panel,
+#detailModal .modal-panel,
+#reviewModal .modal-panel,
+#faqModal .modal-panel,
+#pinModal .modal-panel,
+#copyFallbackModal .modal-panel {
+  border-color: rgba(158, 116, 30, 0.3) !important;
+  box-shadow: 0 32px 80px -20px rgba(20, 16, 12, 0.42) !important;
+}
+#cartDrawer .bg-obsidian\/60,
+#cartDrawer .bg-obsidian\/55,
+#cartDrawer .bg-obsidian\/50,
+#cartDrawer .bg-obsidian\/90,
+.modal-panel .bg-obsidian\/90,
+.modal-panel .bg-obsidian\/55,
+.modal-panel .bg-obsidian\/50,
+.modal-panel .bg-obsidian\/45,
+.modal-panel .bg-obsidian\/60,
+.modal-panel .bg-espresso\/60,
+.modal-panel .bg-espresso\/45,
+.modal-panel .bg-espresso\/35 {
+  background-color: #f6f1e8 !important;
+}
+.modal-panel .bg-emerald\/20,
+.modal-panel .bg-emerald\/15,
+#cartDrawer .bg-emerald\/20,
+#cartDrawer .bg-emerald\/15 {
+  background-color: #ebf3ef !important;
+}
+
+.luxury-input {
+  background: #ffffff !important;
+  border: 1px solid rgba(120, 102, 74, 0.28) !important;
+  color: var(--ink) !important;
+}
+.luxury-input::placeholder {
+  color: #8f8476 !important;
+}
+.luxury-input:focus {
+  border-color: var(--bronze-bright) !important;
+  box-shadow: 0 0 0 3px rgba(184, 139, 46, 0.16) !important;
+}
+
+.studio-chip {
+  background: #ffffff !important;
+  border: 1px solid rgba(158, 116, 30, 0.28) !important;
+  color: var(--ink-muted) !important;
+}
+.studio-chip:hover {
+  background: #f4ece0 !important;
+  border-color: var(--bronze-bright) !important;
+  color: var(--ink) !important;
+}
+
+/* Modal backdrops softer & warmer */
+#cartOverlay,
+#pinModal,
+#productModal,
+#settingsModal,
+#detailModal,
+#reviewModal,
+#faqModal,
+#copyFallbackModal {
+  background-color: rgba(20, 22, 18, 0.56) !important;
+}
+
+/* Owner Studio Edit Dashed Boxes readable on light canvas */
+html[data-owner-open="true"] [data-edit-target] {
+  outline-color: rgba(158, 116, 30, 0.45);
+}
+html[data-owner-open="true"] [data-edit-target]::after {
+  background: #13281f;
+  color: #f3dfa2;
+}
+
+/* Floating WhatsApp Button (Rich Botanical Emerald Pop) */
+.wa-fab {
+  background: linear-gradient(135deg, #13281f 0%, #1c3a2d 100%) !important;
+  border: 1px solid rgba(230, 200, 122, 0.65) !important;
+  color: #f3dfa2 !important;
+  box-shadow: 0 16px 36px -10px rgba(19, 40, 31, 0.5), 0 0 0 1px rgba(230, 200, 122, 0.22);
+}
+.wa-fab span,
+.wa-fab svg {
+  color: #f3dfa2 !important;
+}
+
+/* Star Picker */
+.star-pick { color: rgba(130, 116, 98, 0.35); }
+.star-pick.active { color: #b88b2e; }
+
+/* Settings Tabs inside light modal */
+.settings-tab.active,
+[data-settings-tab].active {
+  background: #13281f !important;
+  color: #f3dfa2 !important;
+  border-color: #13281f !important;
+}
+
+/* Delivery Zone toggle inside Cart Drawer */
+#zoneInsideBtn.active,
+#zoneOutsideBtn.active,
+#cartDrawer button[aria-pressed="true"] {
+  background: #13281f !important;
+  border-color: #13281f !important;
+  color: #f3dfa2 !important;
+}
+#cartDrawer button[aria-pressed="true"] span {
+  color: #f3dfa2 !important;
+}
+
+/* Toast notifications readable on both light & dark bands */
+#toastContainer > div {
+  background: #13281f !important;
+  color: #f6f1e8 !important;
+  border-color: rgba(230, 200, 122, 0.55) !important;
+}
+#toastContainer > div.text-red-200 {
+  background: #4e1818 !important;
+  color: #ffe2e2 !important;
+  border-color: rgba(248, 113, 113, 0.6) !important;
+}
